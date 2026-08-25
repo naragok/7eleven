@@ -306,7 +306,7 @@
                 <div>
                     <div class="flex items-center gap-1.5">
                         <h1 class="text-sm font-black text-sevenGreen tracking-tight">7-ELEVEN 파트타임 시스템</h1>
-                        <span class="text-[10px] font-black text-white bg-sevenGreen/70 rounded px-1 py-0.5">V6.9</span>
+                        <span class="text-[10px] font-black text-white bg-sevenGreen/70 rounded px-1 py-0.5">V7.1</span>
                     </div>
                     <p class="text-[11px] text-slate-400 font-semibold">2026 대한민국 최저임금 반영, 스마트 캘린더 및 AI 노동 감사 도구</p>
                 </div>
@@ -433,6 +433,10 @@
                 <button onclick="exportToExcel()" class="flex-1 lg:flex-initial bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-2.5 py-1.5 rounded-lg flex items-center justify-center space-x-1 transition-all">
                     <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
                     <span>Excel 다운로드</span>
+                </button>
+                <button onclick="exportPayrollHTML()" class="flex-1 lg:flex-initial bg-slate-800 hover:bg-slate-900 text-white font-bold px-2.5 py-1.5 rounded-lg flex items-center justify-center space-x-1 transition-all">
+                    <i data-lucide="file-code" class="w-3.5 h-3.5"></i>
+                    <span>HTML 내보내기</span>
                 </button>
             </div>
         </div>
@@ -6370,6 +6374,145 @@
             showToast(`${selectedMonth.split('-')[1]}월 급여대장 Excel 파일이 다운로드 되었습니다.`);
         }
 
+        // 이번 달 전체 스태프 급여 명세를 하나의 독립 실행 가능한 HTML 파일로 내보내기 (인쇄/이메일 첨부/보관용)
+        function exportPayrollHTML() {
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const workersList = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
+
+            if (workersList.length === 0) {
+                showToast("내보낼 대장 데이터가 없습니다.");
+                return;
+            }
+
+            const splitM = selectedMonth.split('-');
+            const title = `${splitM[0]}년 ${splitM[1]}월 급여대장`;
+
+            let totalPayrollSumForExport = 0;
+            let totalHoursSumForExport = 0;
+
+            const rowsHtml = workersList.map(w => {
+                const stats = getWorkerMonthlyStats(w.id, selectedMonth);
+                totalPayrollSumForExport += stats.finalPay;
+                totalHoursSumForExport += stats.totalHours;
+                const paid = isPaidStatus(w.id, selectedMonth);
+
+                return `
+                    <tr>
+                        <td class="c-name">${w.name}${w.taxWithholding ? ' <span class="tag tag-indigo">3.3%</span>' : ''}</td>
+                        <td class="c-r">${stats.totalDays}일</td>
+                        <td class="c-r">${stats.totalHours}H</td>
+                        <td class="c-r">₩${stats.basePay.toLocaleString()}</td>
+                        <td class="c-r">₩${stats.nightAllowance.toLocaleString()}</td>
+                        <td class="c-r">₩${stats.holidayAllowance.toLocaleString()}</td>
+                        <td class="c-r neg">${stats.deduction > 0 ? '-₩' + stats.deduction.toLocaleString() : '-'}</td>
+                        <td class="c-r neg">${stats.totalAdvance > 0 ? '-₩' + stats.totalAdvance.toLocaleString() : '-'}</td>
+                        <td class="c-r neg">${stats.withholdingTax > 0 ? '-₩' + stats.withholdingTax.toLocaleString() : '-'}</td>
+                        <td class="c-r final">₩${stats.finalPay.toLocaleString()}</td>
+                        <td class="c-status">${paid ? '<span class="tag tag-blue">지급완료</span>' : '<span class="tag tag-rose">미지급</span>'}</td>
+                    </tr>`;
+            }).join('');
+
+            const html = `<!DOCTYPE html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${title} · ${activeStore.name}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @page { size: A4 landscape; margin: 12mm; }
+  body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; color: #1e293b; background: #f8fafc; padding: 24px; }
+  .wrap { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .hd { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 3px solid #1e293b; padding-bottom: 14px; margin-bottom: 18px; }
+  .hd-l .tag-top { font-size: 10px; color: #94a3b8; font-weight: 700; letter-spacing: 1px; margin-bottom: 4px; }
+  .hd-l h1 { font-size: 22px; font-weight: 900; }
+  .hd-l .store { font-size: 13px; color: #475569; font-weight: 700; margin-top: 4px; }
+  .hd-r { text-align: right; font-size: 11px; color: #94a3b8; font-weight: 600; }
+  .summary { display: flex; gap: 10px; margin-bottom: 18px; }
+  .sum-card { flex: 1; background: #f0fdf4; border: 1px solid #d1fae5; border-radius: 10px; padding: 12px 14px; }
+  .sum-card .lbl { font-size: 11px; color: #059669; font-weight: 700; margin-bottom: 3px; }
+  .sum-card .val { font-size: 18px; font-weight: 900; color: #065f46; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  thead th { background: #1e293b; color: #fff; padding: 9px 8px; font-weight: 700; text-align: left; white-space: nowrap; }
+  thead th.c-r { text-align: right; }
+  tbody td { padding: 8px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+  .c-name { font-weight: 800; }
+  .c-r { text-align: right; font-weight: 600; }
+  .c-r.neg { color: #dc2626; }
+  .c-r.final { font-weight: 900; color: #059669; font-size: 13.5px; }
+  .c-status { text-align: center; }
+  .tag { display: inline-block; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+  .tag-indigo { background: #e0e7ff; color: #4338ca; }
+  .tag-blue { background: #dbeafe; color: #1d4ed8; }
+  .tag-rose { background: #ffe4e6; color: #be123c; }
+  tbody tr:hover { background: #f8fafc; }
+  .ftr { text-align: center; font-size: 11px; color: #94a3b8; margin-top: 20px; }
+  @media print { body { background: #fff; padding: 0; } .wrap { box-shadow: none; border-radius: 0; } }
+</style>
+</head><body>
+  <div class="wrap">
+    <div class="hd">
+      <div class="hd-l">
+        <p class="tag-top">PAYROLL LEDGER</p>
+        <h1>${title}</h1>
+        <p class="store">${activeStore.name}</p>
+      </div>
+      <div class="hd-r">
+        <p>발행일: ${getLocalDateStr()}</p>
+        <p>세븐스태프 시스템 자동 생성</p>
+      </div>
+    </div>
+
+    <div class="summary">
+      <div class="sum-card">
+        <p class="lbl">대상 인원</p>
+        <p class="val">${workersList.length}명</p>
+      </div>
+      <div class="sum-card">
+        <p class="lbl">총 근무시간</p>
+        <p class="val">${totalHoursSumForExport.toFixed(1)}H</p>
+      </div>
+      <div class="sum-card">
+        <p class="lbl">총 인건비</p>
+        <p class="val">₩${Math.round(totalPayrollSumForExport).toLocaleString()}</p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>이름</th>
+          <th class="c-r">출근일</th>
+          <th class="c-r">근무시간</th>
+          <th class="c-r">기본임금</th>
+          <th class="c-r">야간가산</th>
+          <th class="c-r">주휴수당</th>
+          <th class="c-r">공제액</th>
+          <th class="c-r">가불차감</th>
+          <th class="c-r">원천징수</th>
+          <th class="c-r">최종정산액</th>
+          <th>지급상태</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+
+    <p class="ftr">이 문서는 세븐스태프 급여관리 시스템에서 자동 생성되었습니다. · ${activeStore.name}</p>
+  </div>
+</body></html>`;
+
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            const cleanStoreName = activeStore.name.replace(/[^a-zA-Z0-9가-힣]/g, '_');
+            link.href = url;
+            link.download = `${cleanStoreName}_${selectedMonth}_급여대장.html`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast(`${splitM[1]}월 급여대장 HTML 파일이 다운로드 되었습니다.`);
+        }
+
         function exportData() {
             const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
             const backupPayload = {
@@ -6379,6 +6522,7 @@
                 shifts: localStorage.getItem('seven_shifts_live_v4'),
                 posHistories: localStorage.getItem('seven_pos_history_v4'),
                 paidStatus: localStorage.getItem('seven_paid_status_v4'),
+                shiftPresets: localStorage.getItem('seven_shift_presets_v1'),
                 selectedMonth: localStorage.getItem('seven_selected_month_live_v4'),
             };
 
@@ -6454,6 +6598,7 @@
                 shifts: localStorage.getItem('seven_shifts_live_v4'),
                 posHistories: localStorage.getItem('seven_pos_history_v4'),
                 paidStatus: localStorage.getItem('seven_paid_status_v4'),
+                shiftPresets: localStorage.getItem('seven_shift_presets_v1'),
                 selectedMonth: localStorage.getItem('seven_selected_month_live_v4'),
             };
             const jsonString = JSON.stringify(backupPayload, null, 2);
@@ -6530,6 +6675,7 @@
                         
                         if (parsed.posHistories) localStorage.setItem('seven_pos_history_v4', parsed.posHistories);
                         if (parsed.paidStatus) localStorage.setItem('seven_paid_status_v4', parsed.paidStatus);
+                        if (parsed.shiftPresets) localStorage.setItem('seven_shift_presets_v1', parsed.shiftPresets);
                         if (parsed.selectedMonth) localStorage.setItem('seven_selected_month_live_v4', parsed.selectedMonth);
 
                         stores = JSON.parse(parsed.stores);
@@ -6547,6 +6693,7 @@
 
                         document.getElementById('monthSelector').value = selectedMonth;
                         initStoreSelectorDOM();
+                        renderPresetButtons();
                         renderEverything();
                         showToast("🎉 7-ELEVEN 백업 장부가 완벽히 원상 복구되었습니다!");
                     } else {
