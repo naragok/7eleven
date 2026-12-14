@@ -14,12 +14,12 @@
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>7-ELEVEN 파트타임 시스템</title>
+    <title>스태프 근무·급여 관리 시스템</title>
     
     <!-- 모바일/태블릿 홈 화면 등록을 위한 PWA 호환 메타 태그 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="세븐스태프">
+    <meta name="apple-mobile-web-app-title" content="스태프관리">
     <meta name="mobile-web-app-capable" content="yes">
 
     <!-- 캔버스 기반 PWA 홈 화면 아이콘 자동 생성 -->
@@ -32,21 +32,37 @@
                 const ctx = canvas.getContext('2d');
                 ctx.fillStyle = '#008938';
                 ctx.fillRect(0, 0, size, size);
+                // 범용 아이콘: 흰색 달력 본체 + 상단 띠 + 체크 표시
+                const m = size * 0.2;
+                const top = size * 0.24;
+                const w = size - m * 2;
+                const h = size * 0.56;
+                const r = size * 0.07;
                 ctx.save();
                 ctx.beginPath();
-                ctx.moveTo(size * 0.5, 0);
-                ctx.lineTo(size, 0);
-                ctx.lineTo(size, size);
-                ctx.lineTo(size * 0.35, size);
+                ctx.moveTo(m + r, top);
+                ctx.arcTo(m + w, top, m + w, top + h, r);
+                ctx.arcTo(m + w, top + h, m, top + h, r);
+                ctx.arcTo(m, top + h, m, top, r);
+                ctx.arcTo(m, top, m + w, top, r);
                 ctx.closePath();
+                ctx.clip();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(m, top, w, h);
                 ctx.fillStyle = '#F26722';
-                ctx.fill();
+                ctx.fillRect(m, top, w, size * 0.15);
                 ctx.restore();
                 ctx.fillStyle = '#ffffff';
-                ctx.font = `italic 900 ${size * 0.62}px Georgia, serif`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('7', size * 0.5, size * 0.56);
+                [0.3, 0.7].forEach(p => ctx.fillRect(m + w * p - size * 0.025, size * 0.17, size * 0.05, size * 0.12));
+                ctx.strokeStyle = '#008938';
+                ctx.lineWidth = size * 0.06;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.beginPath();
+                ctx.moveTo(size * 0.38, size * 0.62);
+                ctx.lineTo(size * 0.47, size * 0.71);
+                ctx.lineTo(size * 0.64, size * 0.52);
+                ctx.stroke();
                 return canvas.toDataURL('image/png');
             }
 
@@ -65,8 +81,8 @@
             document.head.appendChild(favicon);
 
             const manifest = {
-                name: '7-ELEVEN 파트타임 시스템',
-                short_name: '세븐스태프',
+                name: '스태프 근무·급여 관리 시스템',
+                short_name: '스태프관리',
                 start_url: '.',
                 display: 'standalone',
                 background_color: '#ffffff',
@@ -93,7 +109,7 @@
                 return;
             }
 
-            const CACHE_NAME = 'seven-staff-cache-v1';
+            const CACHE_NAME = 'staff-manager-cache-v2';
             const CDN_URLS = [
                 'https://cdn.tailwindcss.com',
                 'https://unpkg.com/lucide@latest',
@@ -344,24 +360,23 @@
     <div class="h-1.5 w-full bg-gradient-to-r from-sevenOrange via-sevenGreen to-sevenOrange flex-shrink-0"></div>
 
     <header class="bg-white border-b border-slate-200/80 shadow-xs flex-shrink-0">
-        <div class="max-w-7xl mx-auto px-3 py-2 flex flex-col md:flex-row justify-between items-center gap-2">
+        <div class="max-w-none mx-auto px-3 py-2 flex flex-col md:flex-row justify-between items-center gap-2">
             
-            <!-- 세븐일레븐 로고 & 타이틀 -->
+            <!-- 앱 로고 & 타이틀 -->
             <div class="flex items-center space-x-2.5 w-full md:w-auto">
-                <div class="w-8 h-8 rounded-xl flex items-center justify-center font-black text-white text-lg bg-sevenGreen shadow-md relative overflow-hidden border-2 border-sevenOrange flex-shrink-0">
-                    <span class="z-10 text-white font-serif italic text-xl">7</span>
-                    <div class="absolute right-0 bottom-0 top-0 left-1/2 bg-sevenOrange -skew-x-12 origin-top-left"></div>
+                <div class="w-8 h-8 rounded-xl flex items-center justify-center bg-sevenGreen shadow-md border-2 border-sevenOrange flex-shrink-0">
+                    <i data-lucide="calendar-check" class="w-5 h-5 text-white"></i>
                 </div>
                 <div>
                     <div class="flex items-center gap-1.5">
-                        <h1 class="text-sm font-black text-sevenGreen tracking-tight">7-ELEVEN 파트타임 시스템</h1>
-                        <span class="text-[10px] font-black text-white bg-sevenGreen/70 rounded px-1 py-0.5">V7.9</span>
+                        <h1 class="text-sm font-black text-sevenGreen tracking-tight">스태프 근무·급여 관리 시스템</h1>
+                        <span class="text-[10px] font-black text-white bg-sevenGreen/70 rounded px-1 py-0.5">V1.9</span>
                     </div>
                     <p class="text-[11px] text-slate-400 font-semibold">2026 대한민국 최저임금 반영, 스마트 캘린더 및 AI 노동 감사 도구</p>
                 </div>
             </div>
 
-            <!-- 실시간 매장/정산월/API 설정 제어부 -->
+            <!-- 실시간 사업장/정산월/API 설정 제어부 -->
             <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto justify-end">
 
                 <!-- 월별 정산 선택기 -->
@@ -371,17 +386,17 @@
                     <input type="month" id="monthSelector" onchange="changeSelectedMonth(this.value)" class="bg-transparent font-extrabold text-[12px] text-slate-800 focus:outline-none cursor-pointer">
                 </div>
                 
-                <!-- 매장 스위처: 원탭으로 즉시 전환 가능한 드롭다운 패널 -->
+                <!-- 사업장 스위처: 원탭으로 즉시 전환 가능한 드롭다운 패널 -->
                 <div class="relative">
                     <button id="storeSwitcherBtn" onclick="toggleStoreSwitcherPanel()" class="flex items-center space-x-1 bg-slate-100 hover:bg-slate-200 rounded-lg px-2 py-1 border border-slate-200 transition-all min-h-[44px]">
                         <i data-lucide="store" class="w-4 h-4 text-sevenGreen flex-shrink-0 pointer-events-none"></i>
-                        <span id="storeSwitcherCurrentName" class="font-bold text-[12px] text-slate-800 max-w-[110px] truncate pointer-events-none">지점 불러오는 중</span>
+                        <span id="storeSwitcherCurrentName" class="font-bold text-[12px] text-slate-800 max-w-[110px] truncate pointer-events-none">사업장 불러오는 중</span>
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0 pointer-events-none"></i>
                     </button>
 
                     <div id="storeSwitcherPanel" class="hidden absolute top-full left-0 mt-1 w-64 bg-white rounded-xl shadow-2xl border border-slate-200 z-40 overflow-hidden">
                         <div class="p-1.5 border-b border-slate-100 bg-slate-50">
-                            <p class="text-[10px] font-bold text-slate-400 px-1.5">지점 전환 · Alt+숫자키로도 전환 가능</p>
+                            <p class="text-[10px] font-bold text-slate-400 px-1.5">사업장 전환 · Alt+숫자키로도 전환 가능</p>
                         </div>
                         <div id="storeSwitcherList" class="max-h-64 overflow-y-auto custom-scrollbar p-1">
                             <!-- JS에서 동적 생성 -->
@@ -389,10 +404,10 @@
                     </div>
                 </div>
 
-                <!-- 지점 세팅 -->
+                <!-- 사업장 세팅 -->
                 <button onclick="toggleStoreManagerPanel()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-[12px] px-2.5 py-1.5 rounded-lg flex items-center space-x-1 transition-all">
                     <i data-lucide="settings" class="w-3.5 h-3.5"></i>
-                    <span>지점설정</span>
+                    <span>사업장 설정</span>
                 </button>
                 <!-- 다크 모드 토글 -->
                 <button id="darkModeToggleBtn" onclick="toggleDarkMode()" aria-label="다크 모드 전환" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[12px] min-w-[44px] min-h-[44px] px-2.5 py-1.5 rounded-lg flex items-center justify-center space-x-1 transition-all border border-slate-200">
@@ -403,7 +418,7 @@
 
         <!-- 메인 메뉴 탭 구조 -->
         <div class="bg-sevenGreen/5 border-t border-slate-100">
-            <div class="max-w-7xl mx-auto px-2 py-1 flex flex-wrap justify-center">
+            <div class="max-w-none mx-auto px-2 py-1 flex flex-wrap justify-center">
                 <nav class="flex flex-wrap justify-center gap-y-1 space-x-1 bg-white p-0.5 rounded-lg shadow-xs border border-slate-200">
                     <button id="tab-dashboard" onclick="switchTab('dashboard')" class="flex items-center space-x-1 px-3 py-1.5 rounded-md text-[13px] font-bold transition-all bg-sevenGreen text-white shadow-xs">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
@@ -423,23 +438,23 @@
                     </button>
                     <button id="tab-workers" onclick="switchTab('workers')" class="flex items-center space-x-1 px-3 py-1.5 rounded-md text-[13px] font-bold transition-all text-slate-600 hover:bg-slate-50">
                         <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                        <span>알바생 명부 & 서류</span>
+                        <span>스태프 명부 & 서류</span>
                     </button>
                 </nav>
             </div>
         </div>
     </header>
 
-    <main class="app-shell-scroll max-w-7xl mx-auto p-2.5 md:p-3 space-y-2.5 flex-grow md:flex-1 md:min-h-0 flex flex-col w-full">
+    <main class="app-shell-scroll max-w-none mx-auto p-1.5 md:p-2 space-y-2.5 flex-grow md:flex-1 md:min-h-0 flex flex-col w-full">
 
-        <!-- 현재 매장 활성 타이틀 배너 및 수당 수동 스위치 -->
+        <!-- 현재 사업장 활성 타이틀 배너 및 수당 수동 스위치 -->
         <div class="bg-white rounded-xl shadow-xs border border-slate-200/60 p-3 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2 flex-shrink-0">
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full lg:w-auto">
             <div class="flex items-start gap-2">
                 <div>
                     <div class="flex items-center gap-1.5">
                         <span class="w-2 h-2 rounded-full bg-sevenGreen pulse-light"></span>
-                        <h2 id="currentStoreNameTitle" class="text-sm font-black text-slate-900">지점명 불러오는 중...</h2>
+                        <h2 id="currentStoreNameTitle" class="text-sm font-black text-slate-900">사업장명 불러오는 중...</h2>
                     </div>
                     <p id="currentMonthMetaText" class="text-[11px] text-slate-400 mt-0.5 font-semibold">지정 월의 스케줄, 주휴 요건, 가산수당이 자동 계산 중입니다.</p>
                 </div>
@@ -495,34 +510,34 @@
             <div class="flex justify-between items-center border-b pb-1">
                 <h3 class="font-black text-slate-900 flex items-center gap-1">
                     <i data-lucide="store" class="w-4 h-4 text-sevenGreen"></i>
-                    다중 점포(매장) 및 시스템 데이터 대장
+                    다중 사업장 및 시스템 데이터 대장
                 </h3>
                 <button onclick="toggleStoreManagerPanel()" class="text-slate-400 hover:text-slate-600 font-bold">닫기 ✕</button>
             </div>
 
-            <!-- 새 가맹지점 추가 -->
+            <!-- 새 사업장 추가 -->
             <div class="space-y-1">
-                <h4 class="font-bold text-slate-500">새 가맹지점 추가</h4>
+                <h4 class="font-bold text-slate-500">새 사업장 추가</h4>
                 <div class="flex gap-1.5">
-                    <input type="text" id="newStoreNameInput" placeholder="예: 세븐일레븐 원주더샾점" onkeydown="if(event.key==='Enter'){event.preventDefault(); addStore();}" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold focus:outline-none focus:ring-1 focus:ring-sevenGreen">
+                    <input type="text" id="newStoreNameInput" placeholder="예: 본점, 강남점, 2공장" onkeydown="if(event.key==='Enter'){event.preventDefault(); addStore();}" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[13px] font-semibold focus:outline-none focus:ring-1 focus:ring-sevenGreen">
                     <button onclick="addStore()" class="bg-sevenGreen hover:bg-sevenGreen/90 text-white text-[13px] font-black px-3 py-1.5 rounded-lg flex-shrink-0">등록</button>
                 </div>
             </div>
 
-            <!-- 지점 목록 관리: 전환/즐겨찾기/이름수정/삭제를 한 자리에서 -->
+            <!-- 사업장 목록 관리: 전환/즐겨찾기/이름수정/삭제를 한 자리에서 -->
             <div class="space-y-1">
-                <h4 class="font-bold text-slate-500">지점 목록 관리 <span class="font-semibold text-slate-400">(★ 클릭 시 빠른전환 즐겨찾기 · 지점명 클릭 시 이름 수정 · 카드 클릭 시 그 지점으로 전환)</span></h4>
+                <h4 class="font-bold text-slate-500">사업장 목록 관리 <span class="font-semibold text-slate-400">(★ 클릭 시 빠른전환 즐겨찾기 · 사업장명 클릭 시 이름 수정 · 카드 클릭 시 그 사업장으로 전환)</span></h4>
                 <div id="storeSettingsList" class="max-h-52 overflow-y-auto space-y-1.5 border p-1.5 rounded-lg bg-slate-50 custom-scrollbar">
                     <!-- 동적 삽입 -->
                 </div>
             </div>
 
-            <!-- 현재 편집 중인 지점의 근무 옵션 (지점마다 개별 저장됨) -->
+            <!-- 현재 편집 중인 사업장의 근무 옵션 (사업장마다 개별 저장됨) -->
             <div class="border-t pt-2 border-slate-200">
                 <h4 class="font-bold text-slate-500 mb-1 flex items-center gap-1">
                     <i data-lucide="settings-2" class="w-3.5 h-3.5 text-sevenGreen"></i>
-                    <span id="storePanelActiveStoreLabel">현재 편집 중인 지점: -</span>
-                    <span class="text-[10px] text-slate-400 font-semibold">(아래 항목은 이 지점에만 적용됩니다)</span>
+                    <span id="storePanelActiveStoreLabel">현재 편집 중인 사업장: -</span>
+                    <span class="text-[10px] text-slate-400 font-semibold">(아래 항목은 이 사업장에만 적용됩니다)</span>
                 </h4>
                 <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-1.5 rounded-lg border border-slate-200 mb-2">
                     <div class="flex items-center space-x-1.5">
@@ -534,6 +549,12 @@
                     <div class="flex items-center space-x-1.5 border-l pl-2 border-slate-200">
                         <span class="text-[11px] font-bold text-slate-500">법정 주휴수당:</span>
                         <button id="panelToggleHolidayAllowance" onclick="toggleOption('holiday')" aria-label="법정 주휴수당 적용 여부 전환" class="w-8 h-4.5 flex items-center bg-sevenGreen rounded-full p-0.5 cursor-pointer transition-colors duration-200">
+                            <span class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-3.5 transition-transform duration-200"></span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-1.5 border-l pl-2 border-slate-200">
+                        <span class="text-[11px] font-bold text-slate-500" title="퇴사한 스태프도 근무 기록이 있는 달에는 급여 정산·집계에 포함합니다">퇴사자 마지막 달 정산 포함:</span>
+                        <button id="panelToggleIncludeResigned" onclick="toggleOption('resigned')" aria-label="퇴사자 마지막 달 정산 포함 여부 전환" class="w-8 h-4.5 flex items-center bg-sevenGreen rounded-full p-0.5 cursor-pointer transition-colors duration-200">
                             <span class="bg-white w-4 h-4 rounded-full shadow-md transform translate-x-3.5 transition-transform duration-200"></span>
                         </button>
                     </div>
@@ -552,6 +573,12 @@
                     </div>
                     <span class="text-[10px] text-slate-400 font-semibold">(0으로 두면 기능이 꺼집니다)</span>
                 </div>
+                <h4 class="font-bold text-slate-500 mt-2 mb-1">월 인건비 예산 — 대시보드 예정 인건비 카드에 사용률 막대가 표시됩니다</h4>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-[12px] font-bold text-slate-500">월 예산:</span>
+                    <input type="number" id="monthlyBudgetInput" min="0" step="10000" onchange="updateMonthlyBudget()" class="w-32 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold text-right focus:outline-none focus:ring-1 focus:ring-sevenGreen">
+                    <span class="text-[11px] text-slate-400">원 (0으로 두면 기능이 꺼집니다)</span>
+                </div>
             </div>
 
             <div class="border-t pt-2 border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -560,6 +587,7 @@
                         <i data-lucide="upload-cloud" class="w-4 h-4 text-sevenGreen"></i>
                         <span>전체 데이터 백업 (JSON)</span>
                     </button>
+                    <p id="lastBackupLabel" class="text-[10px] text-slate-400 font-semibold text-center"></p>
                 </div>
                 <div class="space-y-1">
                     <button onclick="triggerImport()" class="w-full bg-orange-50 hover:bg-orange-100 text-orange-800 font-extrabold py-1.5 px-2.5 rounded-lg flex items-center justify-center space-x-1 border border-orange-150">
@@ -598,7 +626,7 @@
         <!-- 탭 Content: 대시보드 (아이패드 한 화면 맞춤 플렉스 박스) -->
         <div id="tabContent-dashboard" class="flex-grow md:flex-1 md:min-h-0 flex flex-col space-y-2.5">
             
-            <!-- 📌 실시간 매장 전달사항 및 요약판 -->
+            <!-- 📌 실시간 사업장 전달사항 및 요약판 -->
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 flex-shrink-0">
                 <!-- 4대 핵심 요약 카드 -->
                 <div class="md:col-span-8 grid grid-cols-2 lg:grid-cols-4 gap-2">
@@ -607,7 +635,7 @@
                             <i data-lucide="users" class="w-4 h-4"></i>
                         </div>
                         <div>
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">이 지점 알바생</p>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">이 사업장 스태프</p>
                             <h3 id="dashboard-workerCount" class="text-xs font-black text-slate-950 mt-0.5">0명</h3>
                         </div>
                     </div>
@@ -640,20 +668,21 @@
                             <p id="dashboard-monthlyPayrollLabel" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">0월 예정 인건비</p>
                             <h3 id="dashboard-totalPayroll" class="text-xs font-black text-sevenGreen mt-0.5">₩0</h3>
                             <p id="dashboard-payrollDelta" class="text-[10px] font-bold mt-0.5"></p>
+                            <div id="dashboard-budgetWrap" class="mt-1 min-w-[96px]"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- 📌 점주 전달사항 공지 핀보드 (md:col-span-4) -->
+                <!-- 📌 관리자 전달사항 공지 핀보드 (md:col-span-4) -->
                 <div class="md:col-span-4 bg-white p-2 rounded-xl shadow-xs border border-slate-200/60 flex flex-col justify-between">
                     <div class="flex items-center justify-between border-b pb-0.5">
                         <h4 class="font-black text-[12px] text-slate-900 flex items-center gap-0.5">
                             <i data-lucide="pin" class="w-3.5 h-3.5 text-sevenRed"></i>
-                            지점 일일 공지사항
+                            사업장 일일 공지사항
                         </h4>
                         <span class="text-[10px] bg-slate-100 text-slate-500 px-1 rounded">인수인계</span>
                     </div>
-                    <textarea id="storeNoticeTextarea" oninput="saveStoreNotice(this.value)" placeholder="예: 시방 및 금고 시재 마감 철저, 물품 배송 시 삼각김밥 선입선출 검토 바랍니다." class="w-full text-[11px] text-slate-700 font-medium bg-transparent border-0 focus:ring-0 focus:outline-none resize-none h-6 mt-0.5 leading-tight" rows="1"></textarea>
+                    <textarea id="storeNoticeTextarea" oninput="saveStoreNotice(this.value)" placeholder="예: 마감 전 정산 내역 확인, 신규 입고 물품은 선입선출로 검수 바랍니다." class="w-full text-[11px] text-slate-700 font-medium bg-transparent border-0 focus:ring-0 focus:outline-none resize-none h-6 mt-0.5 leading-tight" rows="1"></textarea>
                 </div>
             </div>
 
@@ -696,7 +725,12 @@
 
                     <form id="shiftForm" onsubmit="addShift(event)" class="space-y-1.5 text-[12px] flex-grow overflow-y-auto custom-scrollbar pt-2 pr-0.5">
                         <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">근무자 알바생 선택</label>
+                            <div class="flex items-center justify-between mb-0.5">
+                                <label class="text-slate-500 font-bold">근무자 선택</label>
+                                <button type="button" onclick="openMultiShiftModal()" class="flex items-center gap-0.5 text-[10px] text-slate-400 hover:text-sevenGreen font-bold transition-colors">
+                                    <i data-lucide="users" class="w-3.5 h-3.5"></i> 여러 명 한 번에 등록
+                                </button>
+                            </div>
                             <select id="form-worker" onchange="onWorkerSelected(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 font-bold focus:ring-1 focus:ring-sevenGreen focus:outline-none">
                                 <!-- JS 동적 생성 -->
                             </select>
@@ -746,7 +780,7 @@
                         </div>
 
                         <div>
-                            <label class="block text-slate-500 font-bold mb-0.5">무급 휴게시간 선택</label>
+                            <label class="block text-slate-500 font-bold mb-0.5">휴게시간 선택</label>
                             <select id="form-breakMinutes" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sevenGreen">
                                 <option value="0" selected>휴게 없음 (0분)</option>
                                 <option value="15">15분 휴게</option>
@@ -756,7 +790,11 @@
                                 <option value="90">90분 (1.5시간)</option>
                                 <option value="120">120분 (2시간)</option>
                             </select>
+                        <select id="form-breakPaid" aria-label="휴게시간 급여 구분" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sevenGreen"><option value="0" selected>무급 휴게 (근무시간에서 제외)</option><option value="1">유급 휴게 (근무시간에 포함)</option></select>
                         </div>
+
+                        <!-- 입력 미리보기: 실근무 시간·예상 급여·주간 누적·경고 -->
+                        <div id="form-preview" class="hidden bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-[11px] font-bold text-slate-600 space-y-0.5" aria-live="polite"></div>
 
                         <!-- 부가 정보(선택) 확장 토글: 대타/메모/가불금처럼 매번 필요하지 않은 항목은 접어둠 -->
                         <button type="button" onclick="toggleShiftFormExtraFields()" id="shiftFormExtraToggleBtn" class="w-full flex items-center justify-between bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2 font-bold text-slate-600 transition-all">
@@ -784,7 +822,7 @@
 
                             <div>
                                 <label class="block text-slate-500 font-bold mb-0.5">인수 인계/메모 사항</label>
-                                <input type="text" id="form-memo" oninput="updateShiftFormExtraSummary()" placeholder="예: 토요 대타, 폐기 및 FF 진열 진행" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800 focus:outline-none">
+                                <input type="text" id="form-memo" oninput="updateShiftFormExtraSummary()" placeholder="예: 토요 대타, 재고 정리 및 진열 진행" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-semibold text-slate-800 focus:outline-none">
                             </div>
 
                             <!-- 가불금 입력 -->
@@ -852,8 +890,8 @@
 
         <!-- 📅 탭 Content: 월간 근무 달력 (아이패드 한 화면 맞춤 캘린더) -->
         <div id="tabContent-calendar" class="hidden bg-white rounded-xl shadow-xs border border-slate-200 p-3 md:p-4 space-y-2 flex-grow md:flex-1 md:min-h-0 md:overflow-hidden flex flex-col">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b pb-1.5 flex-shrink-0">
-                <div>
+            <div class="flex flex-row flex-wrap justify-between items-start sm:items-center gap-2 border-b pb-1.5 flex-shrink-0">
+                <div class="w-full lg:w-auto lg:flex-1 lg:min-w-[260px]">
                     <h3 class="font-black text-slate-900 text-xs flex items-center gap-1.5">
                         <i data-lucide="calendar" class="w-4 h-4 text-sevenGreen"></i>
                         <span id="calendar-title">2026년 06월 근무자 종합 달력</span>
@@ -891,6 +929,10 @@
                 <button id="calendarMoveToggleBtn" onclick="toggleCalendarMoveMode()" class="flex-shrink-0 flex items-center gap-1 text-[12px] bg-violet-50 hover:bg-violet-100 text-violet-600 border border-violet-200 px-2.5 py-1.5 rounded-lg font-bold transition-all">
                     <i data-lucide="move" class="w-3.5 h-3.5 pointer-events-none"></i>
                     <span class="pointer-events-none">근무 이동</span>
+                </button>
+                <button onclick="openLeaveModal()" class="flex-shrink-0 flex items-center gap-1 text-[12px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-2.5 py-1.5 rounded-lg font-bold transition-all">
+                    <i data-lucide="plane" class="w-3.5 h-3.5 pointer-events-none"></i>
+                    <span class="pointer-events-none">휴가·연차</span>
                 </button>
                 <button onclick="printMonthlyCalendar()" class="flex-shrink-0 flex items-center gap-1 text-[12px] bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 rounded-lg font-bold transition-all">
                     <i data-lucide="printer" class="w-3.5 h-3.5 pointer-events-none"></i>
@@ -996,7 +1038,7 @@
             <div class="bg-white p-3 rounded-xl shadow-xs border border-slate-200 flex-shrink-0 flex items-center justify-between">
                 <h3 class="font-black text-slate-900 text-xs flex items-center gap-1.5">
                     <i data-lucide="file-spreadsheet" class="w-4 h-4 text-sevenGreen"></i>
-                    <span id="reports-headerTitle">0월말 기준 파트타이머 정산 명세 보고서</span>
+                    <span id="reports-headerTitle">0월말 기준 사업장 급여 대장 명세표</span>
                 </h3>
                 <div class="flex items-center gap-1.5">
                     <span id="reports-unpaidSummary" class="hidden text-[11px] font-black px-2 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-100"></span>
@@ -1122,6 +1164,135 @@
         </div>
     </div>
 
+    <!-- 여러 스태프 동시 등록 모달 -->
+    <div id="multiShiftModal" oninput="updateMultiShiftSummary()" onchange="updateMultiShiftSummary()" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto custom-scrollbar p-4 shadow-2xl border border-slate-100 space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex items-center gap-1.5 text-sevenGreen">
+                    <i data-lucide="users" class="w-4 h-4"></i>
+                    <h3 class="font-black text-slate-900">여러 스태프 한 번에 등록</h3>
+                </div>
+                <button onclick="closeMultiShiftModal()" aria-label="닫기" class="text-slate-400 hover:text-slate-600 font-black text-base leading-none">✕</button>
+            </div>
+
+            <div class="space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="grid grid-cols-3 gap-1.5">
+                    <div class="col-span-1">
+                        <label class="block text-slate-500 font-bold mb-0.5">근무 날짜</label>
+                        <input type="date" id="multiDate" class="w-full bg-white border border-slate-200 rounded-lg px-1.5 py-1 font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">출근</label>
+                        <input type="time" id="multiStart" class="w-full bg-white border border-slate-200 rounded-lg px-1.5 py-1 font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">퇴근</label>
+                        <input type="time" id="multiEnd" class="w-full bg-white border border-slate-200 rounded-lg px-1.5 py-1 font-semibold text-slate-800">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">휴게시간</label>
+                        <select id="multiBreak" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
+                            <option value="0">없음 (0분)</option>
+                            <option value="15">15분</option>
+                            <option value="30">30분</option>
+                            <option value="45">45분</option>
+                            <option value="60">60분 (1H)</option>
+                            <option value="90">90분</option>
+                            <option value="120">120분</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">휴게 급여</label>
+                        <select id="multiBreakPaid" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
+                            <option value="0">무급 (제외)</option>
+                            <option value="1">유급 (포함)</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="text" id="multiMemo" placeholder="메모 (선택) 예: 행사 지원" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-semibold text-slate-800">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <h4 class="font-black text-slate-700">스태프 선택 <span class="text-[10px] text-slate-400 font-semibold">(시급은 각자의 기본 시급)</span></h4>
+                    <div class="flex items-center gap-2 text-[11px] font-bold">
+                        <button type="button" onclick="setMultiWorkersChecked(true)" class="text-sevenGreen hover:underline">모두 선택</button>
+                        <button type="button" onclick="setMultiWorkersChecked(false)" class="text-slate-400 hover:underline">해제</button>
+                    </div>
+                </div>
+                <div id="multiWorkerList" class="space-y-1 max-h-48 overflow-y-auto custom-scrollbar pr-0.5"></div>
+            </div>
+
+            <p id="multiSummary" class="text-[11px] font-bold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5" aria-live="polite"></p>
+
+            <button type="button" onclick="submitMultiShift()" class="w-full bg-sevenGreen hover:bg-emerald-700 text-white font-extrabold py-2 rounded-lg flex items-center justify-center gap-1">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> 선택한 스태프 근무 등록
+            </button>
+        </div>
+    </div>
+
+    <!-- 휴가·결근·연차 관리 모달 -->
+    <div id="leaveModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto custom-scrollbar p-4 shadow-2xl border border-slate-100 space-y-3 text-xs">
+            <div class="flex items-center justify-between border-b pb-2">
+                <div class="flex items-center gap-1.5 text-sevenGreen">
+                    <i data-lucide="plane" class="w-4 h-4"></i>
+                    <h3 class="font-black text-slate-900">휴가·결근·연차 관리</h3>
+                </div>
+                <button onclick="closeLeaveModal()" aria-label="닫기" class="text-slate-400 hover:text-slate-600 font-black text-base leading-none">✕</button>
+            </div>
+
+            <div class="space-y-1.5 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">스태프</label>
+                        <select id="leaveWorker" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-bold text-slate-800"></select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">유형</label>
+                        <select id="leaveType" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-bold text-slate-800">
+                            <option value="annual">연차 (유급휴가)</option>
+                            <option value="off">휴무</option>
+                            <option value="sick">병가</option>
+                            <option value="absent">결근</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">시작일</label>
+                        <input type="date" id="leaveStart" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
+                    </div>
+                    <div>
+                        <label class="block text-slate-500 font-bold mb-0.5">종료일 (하루면 비워 두기)</label>
+                        <input type="date" id="leaveEnd" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
+                    </div>
+                </div>
+                <label class="flex items-center gap-1 cursor-pointer font-bold text-slate-600">
+                    <input type="checkbox" id="leaveSkipWeekend" class="rounded text-sevenGreen">
+                    <span>기간 중 주말(토·일) 제외</span>
+                </label>
+                <input type="text" id="leaveMemo" placeholder="메모 (선택) 예: 가족 행사" class="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 font-semibold text-slate-800">
+                <button type="button" onclick="addLeaveRange()" class="w-full bg-sevenGreen hover:bg-emerald-700 text-white font-extrabold py-2 rounded-lg flex items-center justify-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> 휴가·결근 등록
+                </button>
+            </div>
+
+            <div>
+                <h4 id="leaveMonthLabel" class="font-black text-slate-700 mb-1">휴가·결근 기록</h4>
+                <div id="leaveList" class="max-h-44 overflow-y-auto custom-scrollbar pr-0.5"></div>
+            </div>
+
+            <div>
+                <h4 class="font-black text-slate-700 mb-1">연차 현황 (참고용)</h4>
+                <div id="leaveAnnualSummary"></div>
+                <p class="text-[10px] text-slate-400 font-semibold mt-1.5 leading-relaxed">※ 입사일 기준, 개근을 가정한 근로기준법 제60조 단순 계산입니다. 5인 미만 사업장 등 적용 대상이 아니면 참고만 하세요. 연차수당은 급여에 자동 반영되지 않습니다.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- 근무일지 수정 전용 모달 -->
     <div id="shiftEditModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl border border-slate-100 space-y-3 animate-in zoom-in-95 duration-150 text-xs">
@@ -1175,7 +1346,7 @@
             </div>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-slate-500 font-bold mb-0.5">무급 휴게</label>
+                    <label class="block text-slate-500 font-bold mb-0.5">휴게</label>
                     <select id="shiftEditBreak" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 font-bold focus:outline-none focus:ring-1 focus:ring-sevenGreen">
                         <option value="0">없음 (0분)</option>
                         <option value="15">15분</option>
@@ -1185,6 +1356,7 @@
                         <option value="90">90분</option>
                         <option value="120">120분</option>
                     </select>
+                        <select id="shiftEditBreakPaid" aria-label="휴게시간 급여 구분" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sevenGreen"><option value="0" selected>무급 휴게 (근무시간에서 제외)</option><option value="1">유급 휴게 (근무시간에 포함)</option></select>
                 </div>
                 <div class="flex items-center pt-4">
                     <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-600">
@@ -1234,7 +1406,7 @@
         </div>
     </div>
 
-        <!-- 탭 Content: 알바생 명부 및 구비 서류 -->
+        <!-- 탭 Content: 스태프 명부 및 구비 서류 -->
         <div id="tabContent-workers" class="hidden grid grid-cols-1 md:grid-cols-12 gap-3 flex-grow md:flex-1 md:min-h-0 md:overflow-hidden">
             
             <!-- 활성 스태프 목록 및 서류 현황판 -->
@@ -1242,7 +1414,7 @@
                 <h3 class="font-bold text-slate-900 text-[13px] flex items-center gap-1 border-b pb-2 flex-shrink-0 justify-between">
                     <span class="flex items-center gap-1">
                         <i data-lucide="users" class="w-4 h-4 text-sevenGreen"></i>
-                        <span>등록 활성 알바생 명부 & 채용 서류 상태</span>
+                        <span>등록 활성 스태프 명부 & 채용 서류 상태</span>
                     </span>
                     <button onclick="document.getElementById('workerExcelImportInput').click()" class="text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded-lg flex items-center gap-1">
                         <i data-lucide="file-up" class="w-3.5 h-3.5"></i>
@@ -1277,7 +1449,7 @@
             <div class="bg-white p-3 rounded-xl shadow-xs border border-slate-200 md:col-span-5 flex flex-col md:h-full md:overflow-hidden order-2 md:order-1">
                 <h3 class="font-bold text-slate-900 text-[13px] flex items-center gap-1 border-b pb-2 flex-shrink-0">
                     <i data-lucide="user-plus" class="w-4 h-4 text-sevenGreen"></i>
-                    <span>신규 아르바이트 스태프 추가</span>
+                    <span>신규 스태프 추가</span>
                 </h3>
 
                 <div class="space-y-2 text-[12px] flex-grow overflow-y-auto custom-scrollbar pt-2 pr-0.5">
@@ -1287,11 +1459,11 @@
                     </div>
 
                     <div>
-                        <label class="block text-slate-500 font-bold mb-0.5">등록할 지점 (여러 곳 동시 등록 가능)</label>
+                        <label class="block text-slate-500 font-bold mb-0.5">등록할 사업장 (여러 곳 동시 등록 가능)</label>
                         <div id="newWorkerStoreCheckboxes" class="flex flex-wrap gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-2">
                             <!-- JS에서 동적 생성 -->
                         </div>
-                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">체크한 모든 지점에 동일한 스태프 정보로 한 번에 등록됩니다.</p>
+                        <p class="text-[10px] text-slate-400 font-semibold mt-0.5">체크한 모든 사업장에 동일한 스태프 정보로 한 번에 등록됩니다.</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -1331,6 +1503,7 @@
                                     <option value="90">90분</option>
                                     <option value="120">120분</option>
                                 </select>
+                                <label class="mt-1 flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer"><input type="checkbox" id="newWorkerBreakPaid" class="rounded text-sevenGreen focus:ring-sevenGreen"><span>유급 휴게</span></label>
                             </div>
                         </div>
                     <div class="space-y-1">
@@ -1340,6 +1513,15 @@
                         </label>
                         <div class="flex flex-wrap gap-1"><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-0" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">일</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-1" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">월</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-2" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">화</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-3" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">수</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-4" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">목</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-5" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">금</span></label><label class="cursor-pointer"><input type="checkbox" id="newWorkerAutoDay-6" class="peer sr-only"><span class="block px-2.5 py-1 rounded-lg border border-slate-200 text-[12px] font-black text-slate-500 peer-checked:bg-sevenGreen peer-checked:!border-sevenGreen peer-checked:!text-white peer-focus-visible:ring-2 peer-focus-visible:ring-sevenGreen">토</span></label></div>
                         <p class="text-[10px] text-slate-400 font-semibold">선택한 요일은 특별한 사항이 없으면 위 시간대로 매일 자동 등록됩니다. 휴무·결근·시간 변경은 해당 근무를 삭제하거나 수정하면 되고, 다시 만들어지지 않습니다. 선택하지 않으면 자동 등록하지 않습니다.</p>
+                    <div id="newWorkerAutoStoreWrap" class="space-y-1 hidden">
+                        <label class="block text-sevenGreen font-black text-[11px] flex items-center gap-1">
+                            <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                            자동 등록할 사업장 (위에서 체크한 등록 사업장 중 선택)
+                        </label>
+                        <div id="newWorkerAutoStoreCheckboxes" class="flex flex-wrap gap-1.5 bg-slate-50 border border-slate-200 rounded-lg p-2"></div>
+                        <p class="text-[10px] text-slate-400 font-semibold">체크하지 않은 사업장에는 스태프만 등록되고, 근무는 자동 등록되지 않습니다.</p>
+                    </div>
+
                     </div>
 
                     </div>
@@ -1360,7 +1542,7 @@
                                 <input type="number" id="newWorkerDeduction" value="0" placeholder="예: 50000" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenOrange" min="0">
                             </div>
                             <div>
-                                <label class="block text-rose-600 font-bold mb-0.5">보건증 만료 예정일</label>
+                                <label class="block text-rose-600 font-bold mb-0.5">보건증·자격 만료 예정일 (해당 시)</label>
                                 <input type="date" id="newWorkerHealthDate" class="w-full bg-slate-50 border border-rose-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-rose-500">
                             </div>
                         </div>
@@ -1400,12 +1582,12 @@
 
                         <div>
                             <label class="block text-slate-500 font-bold mb-0.5">주소지</label>
-                            <input type="text" id="newWorkerAddress" placeholder="예: 강원도 원주시 단계동 세븐빌리지 101호" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenGreen">
+                            <input type="text" id="newWorkerAddress" placeholder="예: 서울시 강남구 테헤란로 123, 101호" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenGreen">
                         </div>
 
                         <div>
                             <label class="block text-slate-500 font-bold mb-0.5">특이사항</label>
-                            <textarea id="newWorkerNotes" placeholder="예: 야간 대타 가능, 보건증 만료 예정" rows="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenGreen"></textarea>
+                            <textarea id="newWorkerNotes" placeholder="예: 야간 대타 가능, 자격증 갱신 예정" rows="1" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenGreen"></textarea>
                         </div>
 
                         <!-- 채용 서류 체크리스트 선언 -->
@@ -1422,7 +1604,7 @@
                                 </label>
                                 <label class="flex items-center space-x-1 cursor-pointer">
                                     <input type="checkbox" id="doc-health" class="rounded text-sevenGreen focus:ring-sevenGreen">
-                                    <span>보건증</span>
+                                    <span>보건증·자격증</span>
                                 </label>
                                 <label class="flex items-center space-x-1 cursor-pointer">
                                     <input type="checkbox" id="doc-register" class="rounded text-sevenGreen focus:ring-sevenGreen">
@@ -1434,11 +1616,11 @@
                                 </label>
                                 <label class="flex items-center space-x-1 cursor-pointer">
                                     <input type="checkbox" id="doc-minorPermit" class="rounded text-sevenGreen focus:ring-sevenGreen">
-                                    <span>허가증</span>
+                                    <span>근로허가증</span>
                                 </label>
                             </div>
                             <div class="pt-1 border-t border-emerald-100">
-                                <label class="block text-[10px] text-slate-500 font-bold mb-0.5">서류 스캔본/사진 첨부 (선택, 5MB 이하)</label>
+                                <label class="block text-[10px] text-slate-500 font-bold mb-0.5">서류 스캔본/사진 첨부 (선택 · 사진은 자동 축소, PDF는 1MB 이하)</label>
                                 <input type="file" id="newWorkerDocFile" accept="image/*,.pdf" class="w-full text-[10px] font-semibold text-slate-500 file:mr-2 file:py-1 file:px-2 file:rounded-md file:border-0 file:bg-emerald-100 file:text-emerald-700 file:font-bold">
                             </div>
                         </div>
@@ -1446,7 +1628,7 @@
 
                     <button onclick="addWorker()" class="w-full bg-sevenGreen text-white font-bold py-2 rounded-lg hover:bg-sevenGreen/95 transition-all flex items-center justify-center space-x-1">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        <span>알바생 등록</span>
+                        <span>스태프 등록</span>
                     </button>
                 </div>
             </div>
@@ -1455,14 +1637,6 @@
         <!-- 탭 Content: AI 스마트 컨설팅 -->
 
     </main>
-
-    <!-- 하단 푸터 -->
-    <footer class="bg-white border-t border-slate-200 py-2.5 text-center text-[10px] text-slate-400 flex-shrink-0">
-        <div class="max-w-7xl mx-auto px-4 space-y-0.5">
-            <p class="font-extrabold text-slate-500">7-ELEVEN 파트타임 시스템</p>
-            <p>본 장비는 LocalStorage 데이터 캐싱 기술을 통해 오프라인에서도 데이터를 안전하게 보관합니다.</p>
-        </div>
-    </footer>
 
     <!-- 알림용 커스텀 토스트 메시지 -->
     <div id="customToast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 bg-sevenGreen text-white text-[13px] px-3.5 py-2 rounded-xl shadow-2xl flex items-center space-x-1.5 border border-white transition-all duration-300 font-bold">
@@ -1535,12 +1709,12 @@
         </div>
     </div>
 
-    <!-- 알바생 수정용 모달 영역 -->
+    <!-- 스태프 수정용 모달 영역 -->
     <div id="editWorkerModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl border border-slate-100 space-y-3 animate-in zoom-in-95 duration-150 text-xs">
             <div class="flex items-center space-x-1.5 text-sevenGreen border-b pb-1.5">
                 <i data-lucide="user-cog" class="w-4.5 h-4.5 flex-shrink-0"></i>
-                <h3 class="font-black text-slate-900">알바생 인적사항 수정</h3>
+                <h3 class="font-black text-slate-900">스태프 인적사항 수정</h3>
             </div>
             <div class="space-y-2">
                 <input type="hidden" id="editWorkerId">
@@ -1560,7 +1734,7 @@
                         <input type="number" id="editWorkerDeduction" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-sevenOrange" min="0">
                     </div>
                     <div>
-                        <label class="block text-rose-600 font-bold mb-0.5">보건증 만료 예정일</label>
+                        <label class="block text-rose-600 font-bold mb-0.5">보건증·자격 만료 예정일 (해당 시)</label>
                         <input type="date" id="editWorkerHealthDate" class="w-full bg-slate-50 border border-rose-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-rose-500">
                     </div>
                 </div>
@@ -1631,6 +1805,7 @@
                                 <option value="90">90분</option>
                                 <option value="120">120분</option>
                             </select>
+                                <label class="mt-1 flex items-center gap-1 text-[10px] font-bold text-slate-500 cursor-pointer"><input type="checkbox" id="editWorkerBreakPaid" class="rounded text-sevenGreen focus:ring-sevenGreen"><span>유급 휴게</span></label>
                         </div>
                     </div>
                     <div class="space-y-1">
@@ -1665,11 +1840,11 @@
                 </div>
                 <div>
                     <label class="block text-slate-500 font-bold mb-0.5">저장소명 (repo)</label>
-                    <input type="text" id="githubRepo" placeholder="예: seven-staff-backup" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-slate-500">
+                    <input type="text" id="githubRepo" placeholder="예: staff-backup" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-slate-500">
                 </div>
                 <div>
                     <label class="block text-slate-500 font-bold mb-0.5">저장 파일 경로</label>
-                    <input type="text" id="githubPath" placeholder="예: backup/seven_staff_backup.json" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-slate-500">
+                    <input type="text" id="githubPath" placeholder="예: backup/staff_backup.json" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-bold focus:outline-none focus:ring-1 focus:ring-slate-500">
                 </div>
                 <div>
                     <label class="block text-slate-500 font-bold mb-0.5">Personal Access Token</label>
@@ -1689,7 +1864,7 @@
         <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl border border-slate-100 space-y-3 animate-in zoom-in-95 duration-150 text-xs">
             <div class="flex items-center space-x-1.5 text-sevenOrange">
                 <i data-lucide="info" class="w-4.5 h-4.5 flex-shrink-0"></i>
-                <h3 class="font-black text-slate-900">법정 무급 휴게시간 등록 권장</h3>
+                <h3 class="font-black text-slate-900">법정 휴게시간 등록 권장</h3>
             </div>
             <p id="breakTimeAlertMessage" class="text-slate-500 leading-relaxed font-semibold"></p>
             <div class="flex justify-end space-x-2 pt-1">
@@ -1728,11 +1903,11 @@
                             class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 font-bold focus:ring-1 focus:ring-sevenGreen focus:outline-none">
                         </select>
                     </div>
-                    <!-- 직접 입력 모드 (신규/임시 알바생) -->
+                    <!-- 직접 입력 모드 (신규/임시 스태프) -->
                     <div id="quick-worker-manual-wrap" class="hidden space-y-1.5">
                         <input type="text" id="quick-form-worker-name" placeholder="예: 홍길동 (임시/신규)" maxlength="12"
                             class="w-full bg-purple-50 border border-purple-200 rounded-lg px-2 py-1.5 font-bold text-slate-800 focus:ring-1 focus:ring-purple-400 focus:outline-none placeholder-purple-300">
-                        <p class="text-[11px] text-purple-500 font-semibold">⚡ 미등록 스태프도 즉시 투입 가능 · 정식 등록은 [알바생 명부]에서 진행하세요</p>
+                        <p class="text-[11px] text-purple-500 font-semibold">⚡ 미등록 스태프도 즉시 투입 가능 · 정식 등록은 [스태프 명부]에서 진행하세요</p>
                     </div>
                 </div>
                 <!-- 시급 입력 (공통) -->
@@ -1765,7 +1940,7 @@
                         <input type="time" id="quick-form-endTime" value="16:00" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
                     </div>
                     <div>
-                        <label class="block text-slate-500 font-bold mb-1">무급 휴게시간</label>
+                        <label class="block text-slate-500 font-bold mb-1">휴게시간</label>
                         <select id="quick-form-breakMinutes" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800">
                             <option value="0">없음 (0분)</option>
                             <option value="15">15분</option>
@@ -1775,6 +1950,7 @@
                             <option value="90">90분</option>
                             <option value="120">120분</option>
                         </select>
+                        <select id="quick-form-breakPaid" aria-label="휴게시간 급여 구분" class="mt-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-sevenGreen"><option value="0" selected>무급 휴게 (근무시간에서 제외)</option><option value="1">유급 휴게 (근무시간에 포함)</option></select>
                     </div>
                 </div>
 
@@ -1796,7 +1972,7 @@
 
                 <div>
                     <label class="block text-slate-500 font-bold mb-1">전달 및 메모사항</label>
-                    <input type="text" id="quick-form-memo" placeholder="예: 주말 고정 대근, 상품 발주 완료" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-semibold text-slate-800 focus:outline-none">
+                    <input type="text" id="quick-form-memo" placeholder="예: 주말 고정 대근, 발주 완료" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-semibold text-slate-800 focus:outline-none">
                 </div>
 
                 <!-- 기능 2: 가불금(선지급금) 등록 -->
@@ -1829,8 +2005,8 @@
     <script>
         // --- 1. 초기 더미 데이터 셋 ---
         const INITIAL_STORES = [
-            { id: 'st_thesharp', name: '세븐일레븐 원주더샾점', optionNight: true, optionHoliday: true },
-            { id: 'st_tongil', name: '세븐일레븐 원주통일점', optionNight: true, optionHoliday: true }
+            { id: 'st_thesharp', name: '사업장 A', optionNight: true, optionHoliday: true },
+            { id: 'st_tongil', name: '사업장 B', optionNight: true, optionHoliday: true }
         ];
 
         const INITIAL_WORKERS = {
@@ -1842,8 +2018,8 @@
                     deduction: 0,
                     healthDate: '2026-06-30', 
                     phone: '010-9876-5432', 
-                    address: '강원도 원주시 반곡동 123-4', 
-                    notes: '오전 고정 알바, 성실함',
+                    address: '서울시 강남구 역삼동 123-4', 
+                    notes: '오전 고정 근무, 성실함',
                     documents: { idCard: true, contract: true, health: true, register: true, resume: true, minorPermit: false }
                 },
                 { 
@@ -1853,8 +2029,8 @@
                     deduction: 5000,
                     healthDate: '2026-07-15',
                     phone: '010-8765-4321', 
-                    address: '강원도 원주시 무실동 456-7', 
-                    notes: '보건증 갱신 필요 확인 대상',
+                    address: '서울시 서초구 서초동 456-7', 
+                    notes: '보건증·자격 갱신 필요 확인 대상',
                     documents: { idCard: true, contract: true, health: false, register: true, resume: true, minorPermit: false }
                 }
             ],
@@ -1866,7 +2042,7 @@
                     deduction: 0,
                     healthDate: '',
                     phone: '010-7654-3210', 
-                    address: '강원도 원주시 단계동 789-1', 
+                    address: '서울시 마포구 서교동 789-1', 
                     notes: '야간 근무자, 주말 대타 수시 가능',
                     documents: { idCard: true, contract: true, health: true, register: false, resume: true, minorPermit: false }
                 },
@@ -1877,7 +2053,7 @@
                     deduction: 0,
                     healthDate: '2026-12-10',
                     phone: '010-6543-2109', 
-                    address: '강원도 원주시 단계동 22-11', 
+                    address: '서울시 송파구 잠실동 22-11', 
                     notes: '미성년자 스태프 (만 17세)',
                     documents: { idCard: true, contract: true, health: true, register: true, resume: true, minorPermit: true }
                 }
@@ -1887,12 +2063,12 @@
         const INITIAL_SHIFTS = {
             'st_thesharp': [
                 { id: 's1', workerId: 'w1', workerName: '김민수', date: '2026-06-01', startTime: '09:00', endTime: '16:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: false, memo: '오전 고정 시프트' },
-                { id: 's2', workerId: 'w2', workerName: '이서연', date: '2026-06-01', startTime: '15:00', endTime: '22:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: false, memo: '오후 물류 FF 전담' },
+                { id: 's2', workerId: 'w2', workerName: '이서연', date: '2026-06-01', startTime: '15:00', endTime: '22:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: false, memo: '오후 업무 전담' },
                 { id: 's3', workerId: 'w1', workerName: '김민수', date: '2026-06-03', startTime: '09:00', endTime: '16:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: true, memo: '수요 보강근무 대타' },
                 { id: 's4', workerId: 'w2', workerName: '이서연', date: '2026-06-04', startTime: '15:00', endTime: '22:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: false, memo: '목요 대타' }
             ],
             'st_tongil': [
-                { id: 's5', workerId: 'w3', workerName: '박준혁', date: '2026-06-01', startTime: '22:00', endTime: '05:00', breakMinutes: 60, hourlyRate: 11000, totalHours: 6, nightHours: 6, isSubstitute: false, memo: '야간 점포 청소 및 워크인 입고' },
+                { id: 's5', workerId: 'w3', workerName: '박준혁', date: '2026-06-01', startTime: '22:00', endTime: '05:00', breakMinutes: 60, hourlyRate: 11000, totalHours: 6, nightHours: 6, isSubstitute: false, memo: '야간 마감 정리 및 입고 확인' },
                 { id: 's6', workerId: 'w4', workerName: '최다은', date: '2026-06-02', startTime: '15:00', endTime: '22:00', breakMinutes: 30, hourlyRate: 10320, totalHours: 6.5, nightHours: 0, isSubstitute: false, memo: '진열 및 정산 완료' }
             ]
         };
@@ -1993,6 +2169,8 @@
         let shiftsMap = JSON.parse(localStorage.getItem('seven_shifts_live_v4')) || INITIAL_SHIFTS;
         let posHistoryMap = JSON.parse(localStorage.getItem('seven_pos_history_v4')) || INITIAL_POS_HISTORIES;
         let paidStatusMap = JSON.parse(localStorage.getItem('seven_paid_status_v4')) || {};
+        // 휴가·결근·연차 기록 (사업장별 배열: { id, workerId, date, type, memo })
+        let leavesMap = (() => { try { return JSON.parse(localStorage.getItem('seven_leaves_live_v1')) || {}; } catch (e) { return {}; } })();
         let storeNotice = localStorage.getItem(`seven_notice_${currentStoreId}`) || '';
 
         let selectedMonth = getLocalMonthStr(); // 접속할 때마다 항상 현재 월을 기본 정산월로 표시
@@ -2008,7 +2186,7 @@
         let shiftsSearchQuery = "";
         // 근무 일지 장부 탭 "대타만 보기" 필터 상태
         let shiftsSubstituteOnlyFilter = false;
-        // 알바생 명부 검색/정렬/퇴사자 표시 상태
+        // 스태프 명부 검색/정렬/퇴사자 표시 상태
         let workerRosterSearchQuery = "";
         let workerRosterSortBy = "name";
         let showResignedWorkers = false;
@@ -2086,6 +2264,7 @@
             }
 
             document.getElementById('form-date').value = getLocalDateStr();
+            initShiftFormPreview();
             document.getElementById('storeNoticeTextarea').value = localStorage.getItem(`seven_notice_${currentStoreId}`) || '';
 
             const autoCreatedOnLoad = runAutoShiftRegistration();
@@ -2128,7 +2307,7 @@
         function initStoreSelectorDOM() {
             const currentNameEl = document.getElementById('storeSwitcherCurrentName');
             const activeStore = stores.find(st => st.id === currentStoreId);
-            if (currentNameEl) currentNameEl.innerText = activeStore ? activeStore.name : '지점 없음';
+            if (currentNameEl) currentNameEl.innerText = activeStore ? activeStore.name : '사업장 없음';
 
             const listEl = document.getElementById('storeSwitcherList');
             if (!listEl) return;
@@ -2150,7 +2329,7 @@
                                 ${isActive ? `<i data-lucide="check" class="w-3.5 h-3.5"></i>` : ''}
                             </span>
                         </button>
-                        <button onclick="event.stopPropagation(); toggleFavoriteStore('${st.id}')" aria-label="즐겨찾기 지점으로 지정" class="flex-shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-50" title="즐겨찾기">
+                        <button onclick="event.stopPropagation(); toggleFavoriteStore('${st.id}')" aria-label="즐겨찾기 사업장으로 지정" class="flex-shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-50" title="즐겨찾기">
                             <i data-lucide="star" class="w-4 h-4 ${st.isFavorite ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}"></i>
                         </button>
                     </div>
@@ -2160,7 +2339,7 @@
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        // 지점 스위처 패널 열기/닫기
+        // 사업장 스위처 패널 열기/닫기
         function toggleStoreSwitcherPanel() {
             const panel = document.getElementById('storeSwitcherPanel');
             const isHidden = panel.classList.contains('hidden');
@@ -2180,7 +2359,7 @@
             }
         }
 
-        // 패널에서 지점을 선택했을 때 즉시 전환하고 패널을 닫음
+        // 패널에서 사업장을 선택했을 때 즉시 전환하고 패널을 닫음
         function selectStoreFromSwitcher(id) {
             document.getElementById('storeSwitcherPanel').classList.add('hidden');
             document.removeEventListener('click', closeStoreSwitcherOnOutsideClick);
@@ -2189,7 +2368,7 @@
             }
         }
 
-        // 즐겨찾기 지점 지정/해제 (즐겨찾기 지점은 목록 맨 위로 고정)
+        // 즐겨찾기 사업장 지정/해제 (즐겨찾기 사업장은 목록 맨 위로 고정)
         function toggleFavoriteStore(id) {
             stores.forEach(st => {
                 st.isFavorite = (st.id === id) ? !st.isFavorite : false;
@@ -2208,6 +2387,9 @@
             } else if (type === 'holiday') {
                 activeStore.optionHoliday = !activeStore.optionHoliday;
                 showToast(`주휴수당 자동 연산이 ${activeStore.optionHoliday ? '활성화' : '비활성화'}되었습니다.`);
+            } else if (type === 'resigned') {
+                activeStore.includeResigned = !(activeStore.includeResigned !== false);
+                showToast(`퇴사자 마지막 달 정산 포함이 ${activeStore.includeResigned ? '켜졌습니다' : '꺼졌습니다'}.`);
             }
             renderEverything();
         }
@@ -2239,10 +2421,12 @@
             const formattedH = String(targetH).padStart(2, '0');
             const formattedM = String(m).padStart(2, '0');
             document.getElementById('form-endTime').value = `${formattedH}:${formattedM}`;
+            updateShiftFormPreview();
         }
 
         // --- 5. 수당 산출 엔진 ---
-        function calculateDurationAndNight(start, end, breakMinutes = 0) {
+        // breakPaid가 true(유급 휴게)이면 휴게시간을 근무시간에서 빼지 않는다 (휴게는 부여하되 급여는 지급)
+        function calculateDurationAndNight(start, end, breakMinutes = 0, breakPaid = false) {
             const [sh, sm] = start.split(':').map(Number);
             const [eh, em] = end.split(':').map(Number);
             
@@ -2254,7 +2438,7 @@
             }
 
             const rawDurationMin = endMin - startMin;
-            const actualDurationMin = Math.max(0, rawDurationMin - breakMinutes);
+            const actualDurationMin = Math.max(0, rawDurationMin - (breakPaid ? 0 : breakMinutes));
             const totalHours = Math.round((actualDurationMin / 60) * 100) / 100;
 
             let nightMin = 0;
@@ -2268,7 +2452,7 @@
                 }
             }
 
-            if (rawDurationMin > 0 && breakMinutes > 0) {
+            if (rawDurationMin > 0 && breakMinutes > 0 && !breakPaid) {
                 const nightRatio = nightMin / rawDurationMin;
                 const breakNightMin = breakMinutes * nightRatio;
                 nightMin = Math.max(0, nightMin - breakNightMin);
@@ -2319,6 +2503,7 @@
             const MAX_CATCHUP_DAYS = 62;
 
             stores.forEach(st => {
+                if (st.autoRegister === false) return; // 사업장 설정에서 자동 등록을 끈 사업장은 건너뜀
                 const workers = workersMap[st.id] || [];
                 if (!shiftsMap[st.id]) shiftsMap[st.id] = [];
                 const newShifts = [];
@@ -2327,7 +2512,7 @@
                     if (!Array.isArray(w.autoDays) || w.autoDays.length === 0 || w.isResigned) return;
                     if (!w.defaultStart || !w.defaultEnd) return;
 
-                    const { totalHours, nightHours } = calculateDurationAndNight(w.defaultStart, w.defaultEnd, w.defaultBreak || 0);
+                    const { totalHours, nightHours } = calculateDurationAndNight(w.defaultStart, w.defaultEnd, w.defaultBreak || 0, !!w.defaultBreakPaid);
                     let cursor = w.autoLastDate ? addDaysToDateStr(w.autoLastDate, 1) : today;
                     const earliest = addDaysToDateStr(today, -MAX_CATCHUP_DAYS);
                     if (cursor < earliest) cursor = earliest;
@@ -2349,6 +2534,7 @@
                                     startTime: w.defaultStart,
                                     endTime: w.defaultEnd,
                                     breakMinutes: w.defaultBreak || 0,
+                                    breakPaid: !!w.defaultBreakPaid,
                                     hourlyRate: w.defaultHourlyRate,
                                     totalHours,
                                     nightHours,
@@ -2375,6 +2561,54 @@
 
             if (changed) saveStateToStorage();
             return created;
+        }
+
+        // 신규 스태프 폼: '등록할 사업장'으로 체크한 사업장 중 자동 등록할 사업장을 고르는 체크박스
+        // (요일을 하나도 고르지 않았거나 등록 사업장이 없으면 영역을 숨김. 기존 체크 상태는 보존, 새로 나타난 사업장은 기본 체크)
+        function renderNewWorkerAutoStoreCheckboxes() {
+            const wrap = document.getElementById('newWorkerAutoStoreWrap');
+            const box = document.getElementById('newWorkerAutoStoreCheckboxes');
+            if (!wrap || !box) return;
+            const selectedIds = Array.from(document.querySelectorAll('#newWorkerStoreCheckboxes input[type="checkbox"]:checked')).map(el => el.value);
+            wrap.classList.toggle('hidden', readAutoDays('newWorker').length === 0 || selectedIds.length === 0);
+            const prev = new Map(Array.from(box.querySelectorAll('input[type="checkbox"]')).map(el => [el.value, el.checked]));
+            box.innerHTML = stores.filter(st => selectedIds.includes(st.id)).map(st => {
+                const off = st.autoRegister === false;
+                const checked = off ? false : (prev.has(st.id) ? prev.get(st.id) : true);
+                return `
+                    <label class="flex items-center gap-1 bg-white border border-slate-200 rounded-md px-1.5 py-1 ${off ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} text-[11px] font-bold text-slate-700">
+                        <input type="checkbox" value="${st.id}" class="w-3 h-3 accent-sevenGreen" ${checked ? 'checked' : ''} ${off ? 'disabled' : ''}>
+                        <span>${st.name}${off ? ' (사업장 자동 등록 꺼짐)' : ''}</span>
+                    </label>
+                `;
+            }).join('');
+        }
+        document.addEventListener('change', (e) => {
+            const t = e.target;
+            if (!t || !t.closest) return;
+            if ((t.id && t.id.startsWith('newWorkerAutoDay-')) || t.closest('#newWorkerStoreCheckboxes')) {
+                renderNewWorkerAutoStoreCheckboxes();
+            }
+        });
+
+        // 사업장별 자동 등록 켜기/끄기 (기본값: 켜짐). 다시 켤 때는 꺼져 있던 기간을 소급 등록하지 않고 오늘부터 시작
+        function toggleStoreAutoRegister(storeId) {
+            const st = stores.find(x => x.id === storeId);
+            if (!st) return;
+            const turnOn = st.autoRegister === false;
+            st.autoRegister = turnOn;
+            let created = 0;
+            if (turnOn) {
+                const yesterday = addDaysToDateStr(getLocalDateStr(), -1);
+                (workersMap[storeId] || []).forEach(w => {
+                    if (Array.isArray(w.autoDays) && w.autoDays.length > 0) w.autoLastDate = yesterday;
+                });
+                created = runAutoShiftRegistration();
+            }
+            initStoreSelectorDOM();
+            renderEverything();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            showToast(`"${st.name}" 자동 등록 ${turnOn ? '켜짐' : '꺼짐'}` + (created > 0 ? ` (오늘 근무 ${created}건 등록)` : ''));
         }
 
         // 자동 등록 실행 후 결과가 있으면 화면을 갱신하고 안내 (앱이 켜져 있는 동안 날짜가 바뀐 경우 등)
@@ -2552,7 +2786,7 @@
             renderEverything();
         }
 
-        // 특정 알바생의 월말 합산 급여 정밀 도출
+        // 특정 스태프의 월말 합산 급여 정밀 도출
         function getWorkerMonthlyStats(workerId, month) {
             const activeStore = stores.find(s => s.id === currentStoreId) || { optionNight: true, optionHoliday: true };
             const currentShifts = shiftsMap[currentStoreId] || [];
@@ -2647,20 +2881,24 @@
 
         // 📌 공지사항 저장
         function saveStoreNotice(value) {
-            localStorage.setItem(`seven_notice_${currentStoreId}`, value);
+            try {
+                localStorage.setItem(`seven_notice_${currentStoreId}`, value);
+            } catch (err) {
+                console.error('공지사항 저장 실패', err);
+            }
         }
 
         // --- 📅 달력 렌더링 엔진 (반응형 및 PC 가로세로 확장 기능 강화) ---
         // --- 📌 달력 다중 날짜 선택(일괄 등록) 제어부 ---
         // 근무 일지 장부 탭 스태프 이름 검색어 갱신
         // 근무 일지 장부 / 급여 보고서 탭 공용 스태프 이름 검색어 갱신 (두 탭 검색창이 서로 동기화됨)
-        // 알바생 명부 검색어 갱신
+        // 스태프 명부 검색어 갱신
         function updateWorkerRosterSearch(value) {
             workerRosterSearchQuery = value.trim();
             renderEverything();
         }
 
-        // 알바생 명부 정렬 기준 변경
+        // 스태프 명부 정렬 기준 변경
         function updateWorkerRosterSort(value) {
             workerRosterSortBy = value;
             renderEverything();
@@ -2724,11 +2962,521 @@
                 return;
             }
             const age = calculateAge(dateInput.value);
-            if (age !== null && age < 19) {
+            if (age !== null && age < 18) {
                 warningEl.classList.remove('hidden');
             } else {
                 warningEl.classList.add('hidden');
             }
+        }
+
+        // 사용자가 입력한 문자열을 innerHTML에 넣기 전 이스케이프 (< > & 따옴표가 들어간 이름/메모 깨짐 방지)
+        function escapeHtml(value) {
+            return String(value === undefined || value === null ? '' : value)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        // ───────── 퇴사자 마지막 달 정산 ─────────
+        // 사업장 옵션 includeResigned(기본 켜짐)가 켜져 있으면, 퇴사자도 '그 달에 근무 기록이 있는 달'에는 집계·정산 대상에 포함한다.
+        function isResignedIncludedInMonth(worker, month) {
+            if (!worker || !worker.isResigned) return false;
+            const store = stores.find(st => st.id === currentStoreId) || {};
+            if (store.includeResigned === false) return false;
+            return (shiftsMap[currentStoreId] || []).some(sh => sh.workerId === worker.id && sh.date.startsWith(month));
+        }
+
+        // 해당 월 급여 정산 대상 (재직 스태프 + 이 달에 근무 기록이 있는 퇴사자). 임시 스태프는 제외.
+        function getSettlementWorkers(month) {
+            return (workersMap[currentStoreId] || []).filter(w => !w.isResigned || isResignedIncludedInMonth(w, month));
+        }
+
+        // ───────── 휴가·결근·연차 관리 ─────────
+        const LEAVE_TYPES = {
+            annual: { label: '연차', chip: 'bg-sky-50 text-sky-700 border-sky-200' },
+            off:    { label: '휴무', chip: 'bg-slate-100 text-slate-600 border-slate-200' },
+            sick:   { label: '병가', chip: 'bg-violet-50 text-violet-700 border-violet-200' },
+            absent: { label: '결근', chip: 'bg-rose-50 text-sevenRed border-rose-200' }
+        };
+        let leaveSeq = 0;
+
+        function getStoreLeaves() {
+            return leavesMap[currentStoreId] || [];
+        }
+
+        function getDowOfDateStr(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d).getDay();
+        }
+
+        // 재직 중인 스태프의 해당 날짜 휴가·결근 목록 (이름 포함)
+        function getLeavesOnDate(dateStr, onlyWorkerId) {
+            const activeWorkers = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
+            return getStoreLeaves()
+                .filter(l => l.date === dateStr && (!onlyWorkerId || l.workerId === onlyWorkerId))
+                .map(l => {
+                    const w = activeWorkers.find(x => x.id === l.workerId);
+                    return w ? { leave: l, name: w.name, type: LEAVE_TYPES[l.type] || LEAVE_TYPES.off } : null;
+                })
+                .filter(Boolean);
+        }
+
+        function hasLeaveOnDate(dateStr) {
+            return getLeavesOnDate(dateStr).length > 0;
+        }
+
+        // 달력 날짜 칸에 넣는 휴가·결근 칩
+        function buildLeaveChipsHTML(dayStr, onlyWorkerId) {
+            return getLeavesOnDate(dayStr, onlyWorkerId).map(({ leave, name, type }) => `
+                <div onclick="event.stopPropagation(); openLeaveModal('${dayStr}')" title="${escapeHtml(name)} · ${type.label}${leave.memo ? ' · ' + escapeHtml(leave.memo) : ''}" class="text-[10px] font-bold border rounded px-1 py-0.5 truncate cursor-pointer ${type.chip}">🏖 ${escapeHtml(name)} ${type.label}</div>`).join('');
+        }
+
+        // 근무 등록 직전: 해당 스태프가 그 날짜에 휴가·결근으로 등록돼 있으면 한 번 더 확인
+        function guardLeaveConflict(workerId, workerName, dates, proceed) {
+            const hits = dates.map(d => getStoreLeaves().find(l => l.workerId === workerId && l.date === d)).filter(Boolean);
+            if (hits.length === 0) { proceed(); return; }
+            const label = (LEAVE_TYPES[hits[0].type] || LEAVE_TYPES.off).label;
+            const more = hits.length > 1 ? ` 외 ${hits.length - 1}일` : '';
+            triggerConfirm("🏖 휴가·결근이 등록된 날짜", `"${workerName}" 님은 ${hits[0].date}${more}에 [${label}]로 등록되어 있습니다. 그래도 근무를 추가하시겠습니까?`, proceed, "그래도 등록", "bg-sky-600 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-sky-700");
+        }
+
+        // ───────── 근무 기록 추가 폼 보조 ─────────
+        // 같은 날 겹침 + 자정을 넘기는 근무(전날 밤~오늘 새벽, 오늘 밤~내일 새벽)와의 겹침까지 검사
+        function hasShiftTimeConflict(workerId, date, startTime, endTime) {
+            const toMin = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+            const shifts = shiftsMap[currentStoreId] || [];
+            const sameDay = shifts.some(sh => sh.workerId === workerId && sh.date === date && isShiftTimeOverlapping(sh, startTime, endTime));
+            if (sameDay) return true;
+            const prevDate = addDaysToDateStr(date, -1);
+            const nextDate = addDaysToDateStr(date, 1);
+            const clashPrev = shifts.some(sh => sh.workerId === workerId && sh.date === prevDate
+                && toMin(sh.endTime) <= toMin(sh.startTime) && toMin(startTime) < toMin(sh.endTime));
+            const crossesMidnight = toMin(endTime) <= toMin(startTime);
+            const clashNext = crossesMidnight && shifts.some(sh => sh.workerId === workerId && sh.date === nextDate
+                && toMin(sh.startTime) < toMin(endTime));
+            return clashPrev || clashNext;
+        }
+
+        function getWorkerDefaultRate(workerId) {
+            const w = (workersMap[currentStoreId] || []).find(x => x.id === workerId);
+            return w && w.defaultHourlyRate !== undefined ? Number(w.defaultHourlyRate) : null;
+        }
+
+        // 근무 등록 직전 입력값 확인: 스태프 기본 시급과 다른데 최저임금 미달이거나, 오늘과 1년 넘게 차이 나는 날짜
+        function guardShiftInputSanity(workerId, rate, dates, proceed) {
+            const issues = [];
+            const year = Number((dates[0] || getLocalDateStr()).slice(0, 4));
+            const minWage = getMinimumWage(year);
+            const defaultRate = getWorkerDefaultRate(workerId);
+            if (rate < minWage && rate !== defaultRate) {
+                issues.push(`입력한 시급 ₩${rate.toLocaleString()}은(는) ${year}년 최저임금(₩${minWage.toLocaleString()})보다 낮습니다. 수습 등 예외 사유가 있을 때만 그대로 등록하세요.`);
+            }
+            const today = getLocalDateStr();
+            const farDate = dates.find(d => Math.abs((new Date(d) - new Date(today)) / 86400000) > 366);
+            if (farDate) {
+                issues.push(`${farDate}은(는) 오늘과 1년 이상 차이가 나는 날짜입니다. 연도를 잘못 입력하지 않았는지 확인해 주세요.`);
+            }
+            if (issues.length === 0) { proceed(); return; }
+            triggerConfirm("⚠️ 입력값 확인", issues.join('\n\n'), proceed, "그대로 등록", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
+        }
+
+        // 폼 아래 실시간 미리보기: 실근무 시간, 예상 급여, 주간 누적, 법정 기준 경고
+        function updateShiftFormPreview() {
+            const box = document.getElementById('form-preview');
+            if (!box) return;
+            const workerId = document.getElementById('form-worker').value;
+            const date = document.getElementById('form-date').value;
+            const start = document.getElementById('form-startTime').value;
+            const end = document.getElementById('form-endTime').value;
+            if (!workerId || !start || !end) { box.classList.add('hidden'); return; }
+            const rate = Math.max(0, Number(document.getElementById('form-hourlyRate').value) || 0);
+            const breakMin = Number(document.getElementById('form-breakMinutes').value || 0);
+            const breakPaidPreview = document.getElementById('form-breakPaid').value === '1';
+            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(start, end, breakMin, breakPaidPreview);
+            box.classList.remove('hidden');
+            if (totalHours <= 0) {
+                box.innerHTML = '<p class="text-sevenRed">⚠️ 실근무 시간이 0시간입니다. 시간을 확인해 주세요.</p>';
+                return;
+            }
+            const store = stores.find(st => st.id === currentStoreId) || {};
+            const pay = getShiftPayroll({ totalHours, nightHours, hourlyRate: rate }, store.optionNight);
+            const lines = [`<p>실근무 ${totalHours}시간${breakPaidPreview && breakMin > 0 ? ` (유급 휴게 ${breakMin}분 포함)` : ''}${nightHours > 0 ? ` (야간 ${nightHours}시간)` : ''} · 예상 급여 <span class="text-sevenGreen font-black">₩${pay.toLocaleString()}</span></p>`];
+            const warns = [];
+            if (date) {
+                const weekly = getWeeklyHoursForWorker(workerId, date) + totalHours;
+                const color = weekly > 52 ? 'text-sevenRed' : (weekly > 40 ? 'text-amber-600' : 'text-slate-500');
+                lines.push(`<p class="${color}">이번 주(일~토) 누적 ${weekly.toFixed(1)}시간 / 법정 52시간</p>`);
+                if (hasShiftTimeConflict(workerId, date, start, end)) warns.push('같은 스태프의 근무 시간이 겹칩니다');
+                if (getStoreLeaves().some(l => l.workerId === workerId && l.date === date)) warns.push('휴가·결근으로 등록된 날짜입니다');
+                const minWage = getMinimumWage(Number(date.slice(0, 4)));
+                if (rate < minWage && rate !== getWorkerDefaultRate(workerId)) warns.push(`시급이 최저임금(₩${minWage.toLocaleString()})보다 낮습니다`);
+            }
+            const rawHours = rawDurationMin / 60;
+            if (rawHours >= 8 && breakMin < 60) warns.push('8시간 이상 근무는 휴게 60분 이상이 필요합니다');
+            else if (rawHours >= 4 && breakMin < 30) warns.push('4시간 이상 근무는 휴게 30분 이상이 필요합니다');
+            if (warns.length > 0) lines.push(`<p class="text-sevenRed">⚠️ ${warns.join(' · ')}</p>`);
+            box.innerHTML = lines.join('');
+        }
+
+        function initShiftFormPreview() {
+            const form = document.getElementById('shiftForm');
+            if (!form) return;
+            form.addEventListener('input', updateShiftFormPreview);
+            form.addEventListener('change', updateShiftFormPreview);
+        }
+
+        // ───────── 여러 스태프 동시 등록 ─────────
+        function openMultiShiftModal() {
+            const modal = document.getElementById('multiShiftModal');
+            if (!modal) return;
+            const activeWorkers = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
+            if (activeWorkers.length === 0) {
+                showToast('먼저 [스태프 명부]에서 스태프를 등록해 주세요.');
+                return;
+            }
+            // 대시보드 폼에 입력해 둔 날짜·시간·휴게를 그대로 가져온다
+            document.getElementById('multiDate').value = document.getElementById('form-date').value || getLocalDateStr();
+            document.getElementById('multiStart').value = document.getElementById('form-startTime').value || '09:00';
+            document.getElementById('multiEnd').value = document.getElementById('form-endTime').value || '18:00';
+            document.getElementById('multiBreak').value = document.getElementById('form-breakMinutes').value || '0';
+            document.getElementById('multiBreakPaid').value = document.getElementById('form-breakPaid').value || '0';
+            document.getElementById('multiMemo').value = '';
+            const currentId = document.getElementById('form-worker').value;
+            document.getElementById('multiWorkerList').innerHTML = activeWorkers.map(w => `
+                <label class="flex items-center justify-between gap-2 py-1.5 px-2 rounded-lg border border-slate-200 bg-white cursor-pointer">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                        <input type="checkbox" class="multi-worker-cb rounded text-sevenGreen" value="${w.id}" ${w.id === currentId ? 'checked' : ''}>
+                        <span class="font-bold text-slate-800 truncate">${escapeHtml(w.name)}</span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 font-semibold flex-shrink-0">₩${Number(w.defaultHourlyRate || 0).toLocaleString()}</span>
+                </label>`).join('');
+            updateMultiShiftSummary();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeMultiShiftModal() {
+            const modal = document.getElementById('multiShiftModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setMultiWorkersChecked(checked) {
+            document.querySelectorAll('.multi-worker-cb').forEach(cb => { cb.checked = checked; });
+            updateMultiShiftSummary();
+        }
+
+        function getMultiShiftInput() {
+            return {
+                date: document.getElementById('multiDate').value,
+                start: document.getElementById('multiStart').value,
+                end: document.getElementById('multiEnd').value,
+                breakMin: Number(document.getElementById('multiBreak').value || 0),
+                breakPaid: document.getElementById('multiBreakPaid').value === '1',
+                memo: document.getElementById('multiMemo').value.trim()
+            };
+        }
+
+        function updateMultiShiftSummary() {
+            const el = document.getElementById('multiSummary');
+            if (!el) return;
+            const { start, end, breakMin, breakPaid } = getMultiShiftInput();
+            if (!start || !end) { el.textContent = ''; return; }
+            const ids = [...document.querySelectorAll('.multi-worker-cb:checked')].map(cb => cb.value);
+            const { totalHours, nightHours } = calculateDurationAndNight(start, end, breakMin, breakPaid);
+            if (totalHours <= 0) { el.textContent = '실근무 시간이 0시간입니다. 시간을 확인해 주세요.'; return; }
+            const store = stores.find(st => st.id === currentStoreId) || {};
+            const workers = workersMap[currentStoreId] || [];
+            let total = 0;
+            ids.forEach(id => {
+                const w = workers.find(x => x.id === id);
+                if (w) total += getShiftPayroll({ totalHours, nightHours, hourlyRate: Number(w.defaultHourlyRate || 0) }, store.optionNight);
+            });
+            el.textContent = `선택 ${ids.length}명 · 1인 실근무 ${totalHours}시간 · 예상 급여 합계 ₩${total.toLocaleString()}`;
+        }
+
+        function submitMultiShift() {
+            const { date, start, end, breakMin, breakPaid, memo } = getMultiShiftInput();
+            const ids = [...document.querySelectorAll('.multi-worker-cb:checked')].map(cb => cb.value);
+            if (ids.length === 0) { showToast('등록할 스태프를 한 명 이상 선택해 주세요.'); return; }
+            if (!date || !start || !end) { showToast('날짜와 출퇴근 시각을 모두 입력해 주세요.'); return; }
+            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(start, end, breakMin, breakPaid);
+            if (totalHours <= 0) { showToast('실근무 시간이 0시간보다 적습니다. 시간을 다시 지정해 주세요.'); return; }
+
+            const workers = workersMap[currentStoreId] || [];
+            const targets = [];
+            const skippedNames = [];
+            const issues = [];
+            ids.forEach(id => {
+                const w = workers.find(x => x.id === id);
+                if (!w) return;
+                if (hasShiftTimeConflict(id, date, start, end)) { skippedNames.push(w.name); return; }
+                targets.push(w);
+                const weekly = getWeeklyHoursForWorker(id, date) + totalHours;
+                if (weekly > 52) issues.push(`[${w.name}] 이번 주 누적 약 ${weekly.toFixed(1)}시간으로 주 52시간 초과`);
+                const consecutive = getConsecutiveWorkDays(id, date);
+                if (consecutive >= 6) issues.push(`[${w.name}] ${consecutive}일 연속 근무`);
+                const leave = getStoreLeaves().find(l => l.workerId === id && l.date === date);
+                if (leave) issues.push(`[${w.name}] ${(LEAVE_TYPES[leave.type] || LEAVE_TYPES.off).label}(으)로 등록된 날짜`);
+            });
+            if (targets.length === 0) {
+                showToast('선택한 스태프 모두 같은 시간대에 이미 근무가 있어 등록할 수 없습니다.');
+                return;
+            }
+            const rawHours = rawDurationMin / 60;
+            if (rawHours >= 8 && breakMin < 60) issues.push('휴게시간이 법정 기준(8시간 이상 근무 시 60분)에 못 미칩니다');
+            else if (rawHours >= 4 && breakMin < 30) issues.push('휴게시간이 법정 기준(4시간 이상 근무 시 30분)에 못 미칩니다');
+            const farDate = Math.abs((new Date(date) - new Date(getLocalDateStr())) / 86400000) > 366;
+            if (farDate) issues.push(`${date}은(는) 오늘과 1년 이상 차이가 나는 날짜입니다`);
+
+            const doSave = () => {
+                const stamp = Date.now();
+                const newShifts = targets.map((w, idx) => ({
+                    id: 's_' + stamp + '_m' + idx,
+                    workerId: w.id,
+                    workerName: w.name,
+                    date,
+                    startTime: start,
+                    endTime: end,
+                    breakMinutes: breakMin,
+                    breakPaid,
+                    hourlyRate: Number(w.defaultHourlyRate || 0),
+                    totalHours,
+                    nightHours,
+                    isSubstitute: false,
+                    originalWorkerId: '',
+                    originalWorkerName: '',
+                    memo,
+                    advance: 0
+                }));
+                shiftsMap[currentStoreId] = [...newShifts, ...(shiftsMap[currentStoreId] || [])];
+                const skipNote = skippedNames.length > 0 ? ` (시간 겹침으로 제외: ${skippedNames.join(', ')})` : '';
+                const monthHint = date.substring(0, 7) !== selectedMonth ? ` · ${date.substring(0, 7)} 장부에 기록됨` : '';
+                showToast(`${date} 근무 ${targets.length}명 등록 완료${skipNote}${monthHint}`);
+                closeMultiShiftModal();
+                renderEverything();
+            };
+
+            if (issues.length === 0) {
+                doSave();
+            } else {
+                const skipLine = skippedNames.length > 0 ? `\n\n※ 같은 시간대 근무가 있어 자동 제외: ${skippedNames.join(', ')}` : '';
+                triggerConfirm("⚠️ 확인이 필요한 항목",
+                    `${targets.length}명을 등록하려고 합니다. 아래 항목을 확인해 주세요.\n\n${issues.map(i => '• ' + i).join('\n')}${skipLine}\n\n그대로 등록하시겠습니까?`,
+                    doSave, "그대로 등록", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
+            }
+        }
+
+        // 근로기준법 제60조 기준 연차 발생일수 단순 계산 (개근 가정)
+        // - 입사 1년 미만: 1개월 개근마다 1일 (최대 11일)
+        // - 1년 이상: 15일, 3년차부터 2년마다 1일 가산 (최대 25일)
+        function calcAnnualLeaveEntitlement(hireDate, asOfDate) {
+            if (!hireDate) return null;
+            const [hy, hm, hd] = hireDate.split('-').map(Number);
+            const [ay, am, ad] = asOfDate.split('-').map(Number);
+            let months = (ay - hy) * 12 + (am - hm) - (ad < hd ? 1 : 0);
+            if (months < 0) months = 0;
+            if (months < 12) return { days: Math.min(11, months), periodStart: hireDate, firstYear: true };
+            const years = Math.floor(months / 12);
+            const anniversary = `${hy + years}-${String(hm).padStart(2, '0')}-${String(hd).padStart(2, '0')}`;
+            return { days: Math.min(25, 15 + Math.floor((years - 1) / 2)), periodStart: anniversary, firstYear: false };
+        }
+
+        function getAnnualLeaveSummary(worker) {
+            const ent = calcAnnualLeaveEntitlement(worker.hireDate, getLocalDateStr());
+            if (!ent) return null;
+            const used = getStoreLeaves().filter(l => l.workerId === worker.id && l.type === 'annual' && l.date >= ent.periodStart).length;
+            return { granted: ent.days, used, remain: ent.days - used, firstYear: ent.firstYear };
+        }
+
+        function openLeaveModal(dateStr) {
+            const modal = document.getElementById('leaveModal');
+            if (!modal) return;
+            const today = getLocalDateStr();
+            document.getElementById('leaveStart').value = dateStr || (today.startsWith(selectedMonth) ? today : selectedMonth + '-01');
+            document.getElementById('leaveEnd').value = '';
+            document.getElementById('leaveMemo').value = '';
+            document.getElementById('leaveSkipWeekend').checked = false;
+            renderLeaveModal();
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function closeLeaveModal() {
+            const modal = document.getElementById('leaveModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderLeaveModal() {
+            const dowNames = ['일', '월', '화', '수', '목', '금', '토'];
+            const activeWorkers = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
+
+            // 스태프 선택 목록 (선택값 유지)
+            const sel = document.getElementById('leaveWorker');
+            const prev = sel.value;
+            sel.innerHTML = activeWorkers.length > 0
+                ? activeWorkers.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('')
+                : '<option value="">등록된 스태프가 없습니다.</option>';
+            if (activeWorkers.some(w => w.id === prev)) sel.value = prev;
+
+            // 선택한 달의 기록 목록
+            const [selY, selM] = selectedMonth.split('-');
+            document.getElementById('leaveMonthLabel').innerText = `${selY}년 ${selM}월 휴가·결근 기록`;
+            const monthLeaves = getStoreLeaves()
+                .filter(l => l.date.startsWith(selectedMonth) && activeWorkers.some(w => w.id === l.workerId))
+                .sort((a, b) => a.date.localeCompare(b.date));
+            const listEl = document.getElementById('leaveList');
+            listEl.innerHTML = monthLeaves.length === 0
+                ? '<p class="text-center text-slate-400 font-bold py-3">이 달에 등록된 휴가·결근이 없습니다.</p>'
+                : monthLeaves.map(l => {
+                    const w = activeWorkers.find(x => x.id === l.workerId);
+                    const type = LEAVE_TYPES[l.type] || LEAVE_TYPES.off;
+                    return `
+                        <div class="flex items-center justify-between gap-1.5 py-1 border-b border-slate-100">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="font-bold text-slate-500 flex-shrink-0">${l.date.substring(5)}(${dowNames[getDowOfDateStr(l.date)]})</span>
+                                <span class="font-black text-slate-800 truncate">${escapeHtml(w.name)}</span>
+                                <span class="text-[10px] font-black border rounded px-1 flex-shrink-0 ${type.chip}">${type.label}</span>
+                                ${l.memo ? `<span class="text-[10px] text-slate-400 truncate">${escapeHtml(l.memo)}</span>` : ''}
+                            </div>
+                            <button onclick="deleteLeave('${l.id}')" aria-label="휴가·결근 기록 삭제" class="text-slate-300 hover:text-sevenRed flex-shrink-0 font-black">✕</button>
+                        </div>`;
+                }).join('');
+
+            // 연차 현황 (입사일이 입력된 스태프만 계산)
+            const annualEl = document.getElementById('leaveAnnualSummary');
+            annualEl.innerHTML = activeWorkers.length === 0 ? '' : activeWorkers.map(w => {
+                const sum = getAnnualLeaveSummary(w);
+                if (!sum) {
+                    return `<div class="flex items-center justify-between py-1 border-b border-slate-100"><span class="font-bold text-slate-700">${escapeHtml(w.name)}</span><span class="text-[10px] text-slate-400 font-semibold">입사일 미입력 (스태프 명부에서 입력)</span></div>`;
+                }
+                const remainColor = sum.remain < 0 ? 'text-sevenRed' : (sum.remain === 0 ? 'text-amber-600' : 'text-sevenGreen');
+                return `<div class="flex items-center justify-between py-1 border-b border-slate-100">
+                    <span class="font-bold text-slate-700">${escapeHtml(w.name)}${sum.firstYear ? ' <span class="text-[9px] text-slate-400 font-semibold">(1년 미만)</span>' : ''}</span>
+                    <span class="font-semibold text-slate-500">발생 ${sum.granted}일 · 사용 ${sum.used}일 · <span class="font-black ${remainColor}">잔여 ${sum.remain}일</span></span>
+                </div>`;
+            }).join('');
+        }
+
+        function addLeaveRange() {
+            const workerId = document.getElementById('leaveWorker').value;
+            const type = document.getElementById('leaveType').value;
+            const start = document.getElementById('leaveStart').value;
+            const end = document.getElementById('leaveEnd').value || start;
+            const skipWeekend = document.getElementById('leaveSkipWeekend').checked;
+            const memo = document.getElementById('leaveMemo').value.trim();
+
+            if (!workerId) { showToast('먼저 [스태프 명부]에서 스태프를 등록해 주세요.'); return; }
+            if (!start) { showToast('시작일을 선택해 주세요.'); return; }
+            if (end < start) { showToast('종료일이 시작일보다 빠릅니다.'); return; }
+
+            const list = getStoreLeaves().slice();
+            const shifts = shiftsMap[currentStoreId] || [];
+            let added = 0, skipped = 0, conflicts = 0, guard = 0;
+            let cursor = start;
+            while (cursor <= end && guard < 62) {
+                const dow = getDowOfDateStr(cursor);
+                if (!(skipWeekend && (dow === 0 || dow === 6))) {
+                    if (list.some(l => l.workerId === workerId && l.date === cursor)) {
+                        skipped++;
+                    } else {
+                        leaveSeq++;
+                        list.push({ id: 'lv_' + Date.now() + '_' + leaveSeq, workerId, date: cursor, type, memo });
+                        added++;
+                        if (shifts.some(sh => sh.workerId === workerId && sh.date === cursor)) conflicts++;
+                    }
+                }
+                cursor = addDaysToDateStr(cursor, 1);
+                guard++;
+            }
+            if (cursor <= end) {
+                showToast('한 번에 최대 62일까지만 등록할 수 있습니다. 기간을 나누어 등록해 주세요.');
+                return;
+            }
+
+            leavesMap[currentStoreId] = list;
+            let msg = `${LEAVE_TYPES[type].label} ${added}일 등록` + (skipped > 0 ? ` (이미 등록된 ${skipped}일 제외)` : '');
+            if (conflicts > 0) msg += ` · 근무가 이미 있는 날 ${conflicts}일 포함, 근무를 확인해 주세요`;
+            showToast(msg);
+            document.getElementById('leaveMemo').value = '';
+            renderEverything();
+            renderLeaveModal();
+        }
+
+        function deleteLeave(id) {
+            leavesMap[currentStoreId] = getStoreLeaves().filter(l => l.id !== id);
+            showToast('휴가·결근 기록을 삭제했습니다.');
+            renderEverything();
+            renderLeaveModal();
+        }
+
+        // ───────── 월 인건비 예산 ─────────
+        function updateMonthlyBudget() {
+            const activeStore = stores.find(st => st.id === currentStoreId);
+            if (!activeStore) return;
+            const value = Math.round(Number(document.getElementById('monthlyBudgetInput').value || 0));
+            activeStore.monthlyBudget = Number.isFinite(value) && value > 0 ? value : 0;
+            showToast(activeStore.monthlyBudget > 0
+                ? `월 인건비 예산이 ₩${activeStore.monthlyBudget.toLocaleString()}으로 저장되었습니다.`
+                : '월 인건비 예산 기능이 꺼졌습니다.');
+            renderEverything();
+        }
+
+        // 대시보드 '예정 인건비' 카드 아래 예산 사용률 막대
+        function renderBudgetMeter(total) {
+            const wrap = document.getElementById('dashboard-budgetWrap');
+            if (!wrap) return;
+            const store = stores.find(st => st.id === currentStoreId) || {};
+            const budget = Number(store.monthlyBudget || 0);
+            if (budget <= 0) {
+                wrap.innerHTML = `<button onclick="openStoreManagerPanel('monthlyBudgetInput')" class="text-[10px] font-bold text-slate-400 hover:text-sevenGreen underline">+ 월 예산 설정</button>`;
+                return;
+            }
+            const pct = total / budget * 100;
+            const barColor = pct >= 100 ? 'bg-sevenRed' : (pct >= 80 ? 'bg-amber-500' : 'bg-sevenGreen');
+            const textColor = pct >= 100 ? 'text-sevenRed' : (pct >= 80 ? 'text-amber-600' : 'text-slate-500');
+            const label = pct >= 100
+                ? `예산 ₩${Math.round(total - budget).toLocaleString()} 초과 (${pct.toFixed(0)}%)`
+                : `예산 ₩${budget.toLocaleString()} 중 ${pct.toFixed(0)}% 사용`;
+            wrap.innerHTML = `<div class="h-1.5 w-full bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${Math.min(100, pct).toFixed(1)}%"></div></div><p class="text-[10px] font-bold mt-0.5 ${textColor}">${label}</p>`;
+        }
+
+        // 사업장 설정 패널을 열고 특정 입력칸으로 이동
+        function openStoreManagerPanel(focusId) {
+            const panel = document.getElementById('storeManagerPanel');
+            if (!panel) return;
+            if (panel.classList.contains('hidden')) toggleStoreManagerPanel();
+            const target = focusId ? document.getElementById(focusId) : null;
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                target.focus();
+            } else {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ───────── 백업 알림 ─────────
+        function markBackupDone() {
+            try { localStorage.setItem('seven_last_backup_at', String(Date.now())); } catch (e) { /* 저장 실패는 무시 */ }
+            updateLastBackupLabel();
+        }
+
+        function getBackupAgeDays() {
+            const at = Number(localStorage.getItem('seven_last_backup_at') || 0);
+            return at > 0 ? Math.floor((Date.now() - at) / 86400000) : null;
+        }
+
+        function updateLastBackupLabel() {
+            const el = document.getElementById('lastBackupLabel');
+            if (!el) return;
+            const days = getBackupAgeDays();
+            el.innerText = days === null
+                ? '마지막 백업: 없음 (데이터가 이 기기에만 저장되어 있습니다)'
+                : (days === 0 ? '마지막 백업: 오늘' : `마지막 백업: ${days}일 전`);
         }
 
         // 생년월일(YYYY-MM-DD) 기준 만 나이 계산
@@ -2862,7 +3610,7 @@
             modal.classList.remove('flex');
         }
 
-        // Alt+숫자키(1~9)로 지점 빠른 전환 (즐겨찾기 지점이 맨 위로 정렬된 순서 기준)
+        // Alt+숫자키(1~9)로 사업장 빠른 전환 (즐겨찾기 사업장이 맨 위로 정렬된 순서 기준)
         document.addEventListener('keydown', (e) => {
             if (!e.altKey || e.key < '1' || e.key > '9') return;
             const tag = document.activeElement ? document.activeElement.tagName : '';
@@ -3284,7 +4032,7 @@
                 gridBody.appendChild(emptyCell);
             }
 
-            // 날짜 셀 생성 및 알바생 교대 칩 밀어넣기
+            // 날짜 셀 생성 및 스태프 교대 칩 밀어넣기
             for (let day = 1; day <= totalDays; day++) {
                 const dayStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const isSelectedBulk = bulkSelectMode && selectedBulkDates.has(dayStr);
@@ -3340,7 +4088,7 @@
 
                 let headerHTML = `<div class="flex justify-between items-center"><span class="${dateColorClass} text-[12px] md:text-xs font-black">${day}${todayDot}</span><div class="flex items-center gap-0.5">${holidayBadge}${bulkCheckDot}</div></div>`;
 
-                // 매장 전체 커버리지(미배정/필요인원) 판단은 스태프 필터와 무관하게 전체 근무 기준,
+                // 사업장 전체 커버리지(미배정/필요인원) 판단은 스태프 필터와 무관하게 전체 근무 기준,
                 // 화면에 그리는 칩 목록(dayShifts)만 필터를 적용한다.
                 const allDayShifts = monthlyShifts.filter(s => s.date === dayStr);
                 const dayShifts = allDayShifts.filter(s => !calendarStaffFilter || s.workerId === calendarStaffFilter).sort(compareShiftsByTime);
@@ -3405,6 +4153,7 @@
                         shiftsHTML += `<span class="text-[10px] text-slate-500 font-bold block text-center py-2 md:py-6">공석</span>`;
                     }
                 }
+                shiftsHTML += buildLeaveChipsHTML(dayStr, calendarStaffFilter);
                 shiftsHTML += '</div>';
 
                 dayCell.innerHTML = headerHTML + miniSummary + shiftsHTML;
@@ -3524,7 +4273,8 @@
             if (!todayEl) return;
 
             const store = stores.find(s => s.id === currentStoreId) || {};
-            const shifts = shiftsMap[currentStoreId] || [];
+            const resignedWorkerIds = new Set((workersMap[currentStoreId] || []).filter(w => w.isResigned && !isResignedIncludedInMonth(w, selectedMonth)).map(w => w.id));
+            const shifts = (shiftsMap[currentStoreId] || []).filter(s => !resignedWorkerIds.has(s.workerId));
             const workers = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
             const now = new Date();
             const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -3561,12 +4311,18 @@
                 const shown = rows.slice(0, 4);
                 todayEl.innerHTML = shown.map(r => `
                     <div class="flex items-center justify-between gap-1">
-                        <span class="font-bold text-slate-700 truncate">${r.s.workerName}${r.s.isSubstitute ? ' <span class="text-[9px] text-sevenOrange">(대타)</span>' : ''}</span>
+                        <span class="font-bold text-slate-700 truncate">${escapeHtml(r.s.workerName)}${r.s.isSubstitute ? ' <span class="text-[9px] text-sevenOrange">(대타)</span>' : ''}</span>
                         <span class="flex items-center gap-1 flex-shrink-0">
                             <span class="text-slate-400 font-semibold">${r.s.startTime}~${r.s.endTime}</span>
                             <span class="px-1.5 py-0.5 rounded font-black text-[9px] ${stateStyle[r.state]}">${stateLabel[r.state]}</span>
                         </span>
                     </div>`).join('') + (rows.length > 4 ? `<p class="text-[10px] text-slate-400 font-bold text-right">외 ${rows.length - 4}건</p>` : '');
+            }
+
+            // 오늘 휴가·결근자 한 줄 안내
+            const todayLeaveItems = getLeavesOnDate(todayStr);
+            if (todayLeaveItems.length > 0) {
+                todayEl.innerHTML += `<p class="text-[10px] font-bold text-sky-600 pt-0.5 truncate">🏖 오늘 휴가·결근 ${todayLeaveItems.map(x => escapeHtml(x.name) + '(' + x.type.label + ')').join(', ')}</p>`;
             }
 
             // 2. 주차별 인건비 (달력과 같은 주 단위: 일요일 시작)
@@ -3585,7 +4341,7 @@
                 ? Math.floor((parseInt(todayStr.slice(8, 10), 10) - 1 + startDow) / 7) : -1;
             document.getElementById('dashboard-weeklyChartTitle').innerText = `${selM}월 주차별 인건비`;
             const monthGross = weekPay.reduce((a, b) => a + b, 0);
-            document.getElementById('dashboard-weeklyChartTotal').innerText = monthGross > 0 ? `합계 ₩${Math.round(monthGross).toLocaleString()}` : '';
+            document.getElementById('dashboard-weeklyChartTotal').innerText = monthGross > 0 ? `주휴·공제 전 ₩${Math.round(monthGross).toLocaleString()}` : '';
             document.getElementById('dashboard-weeklyChart').innerHTML = weekPay.map((p, i) => `
                 <div class="flex-1 flex flex-col items-center justify-end h-full gap-0.5" title="${i + 1}주차 ₩${Math.round(p).toLocaleString()}">
                     <div class="w-full rounded-t ${i === curWeekIdx ? 'bg-sevenGreen' : 'bg-sevenGreen/40'}" style="height:${p > 0 ? Math.max(6, Math.round(p / maxWeek * 100)) : 3}%"></div>
@@ -3617,20 +4373,40 @@
             if (workers.length > 0 && !shifts.some(s => s.date === tomorrowStr)) {
                 todos.push({ icon: 'calendar-plus', color: 'text-amber-600', text: '내일 근무가 아직 등록되지 않았습니다', action: "switchTab('calendar')" });
             }
-            const unpaidCount = workers.filter(w => {
+            const unpaidCount = getSettlementWorkers(selectedMonth).filter(w => {
                 const st = getWorkerMonthlyStats(w.id, selectedMonth);
                 return st.totalDays > 0 && st.finalPay > 0 && !isPaidStatus(w.id, selectedMonth);
             }).length;
             if (unpaidCount > 0) {
                 todos.push({ icon: 'wallet', color: 'text-indigo-600', text: `${selM}월 급여 미지급 ${unpaidCount}명`, action: "switchTab('reports')" });
             }
+            const budgetForTodo = Number(store.monthlyBudget || 0);
+            const payrollForTodo = Number(window.__dashPayrollTotal || 0);
+            if (budgetForTodo > 0 && payrollForTodo >= budgetForTodo * 0.9) {
+                const usedPct = Math.round(payrollForTodo / budgetForTodo * 100);
+                todos.push({
+                    icon: 'piggy-bank',
+                    color: usedPct >= 100 ? 'text-sevenRed' : 'text-amber-600',
+                    text: usedPct >= 100 ? `${selM}월 인건비가 예산을 초과했습니다 (${usedPct}%)` : `${selM}월 인건비 예산 ${usedPct}% 사용`,
+                    action: "openStoreManagerPanel('monthlyBudgetInput')"
+                });
+            }
             const healthSoon = workers.filter(w => w.healthDate && getDaysUntil(w.healthDate) <= 30).length;
             if (healthSoon > 0) {
-                todos.push({ icon: 'shield-alert', color: 'text-sevenRed', text: `보건증 만료/임박 ${healthSoon}명`, action: 'openAlertsCenter()' });
+                todos.push({ icon: 'shield-alert', color: 'text-sevenRed', text: `보건증·자격 만료/임박 ${healthSoon}명`, action: 'openAlertsCenter()' });
             }
             const contractSoon = workers.filter(w => w.contractRenewalDate && getDaysUntil(w.contractRenewalDate) <= 30).length;
             if (contractSoon > 0) {
                 todos.push({ icon: 'file-signature', color: 'text-amber-600', text: `근로계약 갱신 임박/만료 ${contractSoon}명`, action: "switchTab('workers')" });
+            }
+            const backupDays = getBackupAgeDays();
+            if ((workers.length > 0 || shifts.length > 0) && (backupDays === null || backupDays >= 7)) {
+                todos.push({
+                    icon: 'save',
+                    color: 'text-indigo-600',
+                    text: backupDays === null ? '아직 백업한 적이 없습니다 (데이터가 이 기기에만 있어요)' : `마지막 백업이 ${backupDays}일 전입니다`,
+                    action: "openStoreManagerPanel('')"
+                });
             }
             document.getElementById('dashboard-todoCount').innerText = todos.length > 0 ? `${todos.length}건` : '';
             document.getElementById('dashboard-todoList').innerHTML = todos.length === 0
@@ -3789,7 +4565,7 @@
                             <span class="text-[11px] font-black ${dowColor}">${weekdayNames[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}</span>
                             ${holidayName ? `<span class="text-[8px] bg-rose-50 text-sevenRed font-black px-1 rounded">${holidayName}</span>` : ''}
                         </div>
-                        <div class="space-y-1">${chipsHTML}</div>
+                        <div class="space-y-1">${chipsHTML}${buildLeaveChipsHTML(dayStr, calendarStaffFilter)}</div>
                     </div>`;
             }).join('');
 
@@ -3850,7 +4626,7 @@
                     html += `
                         <button onclick="jumpToDateFromExpanded('${dayStr}')" class="aspect-square flex flex-col items-center justify-center rounded hover:bg-slate-100 transition-colors ${isToday ? 'bg-sevenGreen/10 ring-1 ring-sevenGreen' : ''}">
                             <span class="text-[9px] font-bold ${numColor}">${day}</span>
-                            ${dot}
+                            ${dot}${hasLeaveOnDate(dayStr) ? '<span class="block w-1 h-1 rounded-full bg-sky-400 mx-auto"></span>' : ''}
                         </button>`;
                 }
 
@@ -3904,7 +4680,7 @@
             selectEl.innerHTML = '';
 
             if (workersList.length === 0) {
-                selectEl.innerHTML = `<option value="">등록된 알바생이 없습니다.</option>`;
+                selectEl.innerHTML = `<option value="">등록된 스태프가 없습니다.</option>`;
                 document.getElementById('quick-form-hourlyRate').value = String(getMinimumWage());
             } else {
                 workersList.forEach(w => {
@@ -4025,7 +4801,7 @@
                                         <span class="font-black text-slate-900">${s.workerName}</span>
                                         ${subText} ${advText} ${s.auto ? '<span class="bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-black text-[11px]" title="고정 근무 요일 설정으로 자동 등록됨">자동</span>' : ''}
                                     </div>
-                                    <span class="text-[11px] text-slate-400 font-semibold">${s.startTime}~${s.endTime} · 휴게${s.breakMinutes}분 · ${s.totalHours}H</span>
+                                    <span class="text-[11px] text-slate-400 font-semibold">${s.startTime}~${s.endTime} · 휴게${s.breakMinutes}분${s.breakPaid ? '(유급)' : ''} · ${s.totalHours}H</span>
                                 </div>
                             </div>
                             <div class="text-right flex-shrink-0">
@@ -4091,6 +4867,7 @@
             document.getElementById('shiftEditStart').value = s.startTime;
             document.getElementById('shiftEditEnd').value = s.endTime;
             document.getElementById('shiftEditBreak').value = String(s.breakMinutes || 0);
+            document.getElementById('shiftEditBreakPaid').value = s.breakPaid ? '1' : '0';
             document.getElementById('shiftEditRate').value = s.hourlyRate;
             document.getElementById('shiftEditSubstitute').checked = !!s.isSubstitute;
             document.getElementById('shiftEditMemo').value = s.memo || '';
@@ -4151,6 +4928,7 @@
             const newStart = document.getElementById('shiftEditStart').value;
             const newEnd   = document.getElementById('shiftEditEnd').value;
             const newBreak = Number(document.getElementById('shiftEditBreak').value || 0);
+            const newBreakPaid = document.getElementById('shiftEditBreakPaid').value === '1';
             const newRate  = Number(document.getElementById('shiftEditRate').value || s.hourlyRate);
             const newSub   = document.getElementById('shiftEditSubstitute').checked;
             const newMemo  = document.getElementById('shiftEditMemo').value.trim();
@@ -4161,7 +4939,7 @@
                 return;
             }
 
-            const { totalHours, nightHours } = calculateDurationAndNight(newStart, newEnd, newBreak);
+            const { totalHours, nightHours } = calculateDurationAndNight(newStart, newEnd, newBreak, newBreakPaid);
             if (totalHours <= 0) {
                 showToast("실근무 시간이 0 이하입니다. 시각을 다시 확인해 주세요.");
                 return;
@@ -4172,6 +4950,7 @@
                 s.startTime = newStart;
                 s.endTime = newEnd;
                 s.breakMinutes = newBreak;
+                s.breakPaid = newBreakPaid;
                 s.hourlyRate = newRate;
                 s.isSubstitute = newSub;
                 s.auto = false; // 직접 수정한 근무는 '자동 등록' 표시 해제
@@ -4238,6 +5017,7 @@
                 if (worker.defaultBreak !== undefined) {
                     document.getElementById('quick-form-breakMinutes').value = String(worker.defaultBreak);
                 }
+                document.getElementById('quick-form-breakPaid').value = worker.defaultBreakPaid ? '1' : '0';
             }
         }
 
@@ -4435,7 +5215,7 @@
 
         // 월간 근무 달력을 인쇄용 페이지로 출력
         function printMonthlyCalendar() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const [year, month] = selectedMonth.split('-').map(Number);
             const firstDay = new Date(year, month - 1, 1);
             const lastDay = new Date(year, month, 0);
@@ -4503,7 +5283,7 @@
     </tr></thead>
     <tbody><tr>${cellsHTML}</tr></tbody>
   </table>
-  <p class="ftr">세븐스태프 · 월간 근무 달력</p>
+  <p class="ftr">스태프 근무·급여 관리 · 월간 근무 달력</p>
 </body></html>`;
 
             const win = window.open('', '_blank', 'width=1100,height=800');
@@ -4515,7 +5295,7 @@
         }
 
         function printPayslip(workerId) {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const workersList = workersMap[currentStoreId] || [];
             const worker = workersList.find(w => w.id === workerId);
             if (!worker) return;
@@ -4584,7 +5364,7 @@
     <p class="rlbl">최종 지급액</p>
     <p class="ramt">₩${stats.finalPay.toLocaleString()}</p>
   </div>
-  <p class="ftr">세븐스태프 · 급여명세서</p>
+  <p class="ftr">스태프 근무·급여 관리 · 급여명세서</p>
 </body></html>`;
 
             const win = window.open('', '_blank', 'width=860,height=1100');
@@ -4763,7 +5543,7 @@
       <p class="ramt">₩${totalPay.toLocaleString()}</p>
     </div>
   </div>
-  <p class="ftr">세븐스태프 · 근로급여 청구서</p>
+  <p class="ftr">스태프 근무·급여 관리 · 근로급여 청구서</p>
 
 </body></html>`;
 
@@ -4951,7 +5731,8 @@
             document.getElementById('form-startTime').value = start;
             document.getElementById('form-endTime').value = end;
             document.getElementById('form-breakMinutes').value = String(breakMin);
-            onStartTimeChanged(start);
+            // 주의: 여기서 onStartTimeChanged를 부르면 퇴근 시각이 '출근 + 교대 간격'으로 덮어써지므로 호출하지 않는다
+            updateShiftFormPreview();
             showToast(`프리셋 적용: ${start} ~ ${end} (휴게 ${breakMin}분)`);
         }
 
@@ -4964,14 +5745,14 @@
                 // 수동 타이핑 모드: 임시 ID 생성
                 workerName = (document.getElementById('quick-form-worker-name').value || '').trim();
                 if (!workerName) {
-                    showToast("임시 알바생 이름을 입력해 주세요.");
+                    showToast("임시 스태프 이름을 입력해 주세요.");
                     return;
                 }
                 workerId = 'tmp_' + Date.now();
             } else {
                 workerId = document.getElementById('quick-form-worker').value;
                 if (!workerId) {
-                    showToast("먼저 알바생을 등록해야 스케줄 입력이 가능합니다.");
+                    showToast("먼저 스태프를 등록해야 스케줄 입력이 가능합니다.");
                     return;
                 }
                 const wkr = (workersMap[currentStoreId] || []).find(w => w.id === workerId);
@@ -4982,6 +5763,7 @@
             const startTime = document.getElementById('quick-form-startTime').value;
             const endTime = document.getElementById('quick-form-endTime').value;
             const breakMinutes = Number(document.getElementById('quick-form-breakMinutes').value || 0);
+            const breakPaid = document.getElementById('quick-form-breakPaid').value === '1';
             const isSubstitute = document.getElementById('quick-form-isSubstitute').checked;
             const originalWorkerSelectQuick = document.getElementById('quick-form-originalWorkerId');
             const originalWorkerId = isSubstitute && originalWorkerSelectQuick ? originalWorkerSelectQuick.value : '';
@@ -4991,7 +5773,7 @@
             const advanceAmount = hasAdvance ? Math.max(0, Number(document.getElementById('quick-form-advance').value || 0)) : 0;
 
             if (!workerId) {
-                showToast("먼저 알바생을 등록해야 스케줄 입력이 가능합니다.");
+                showToast("먼저 스태프를 등록해야 스케줄 입력이 가능합니다.");
                 return;
             }
 
@@ -5005,20 +5787,14 @@
 
             // 임시 스태프는 시간 중복 체크 생략 (workerId가 tmp_ 로 시작하면)
             if (!workerId.startsWith('tmp_')) {
-                const overlappingDate = targetDates.find(dateStr =>
-                    currentShifts.some(s =>
-                        s.workerId === workerId &&
-                        s.date === dateStr &&
-                        isShiftTimeOverlapping(s, startTime, endTime)
-                    )
-                );
+                const overlappingDate = targetDates.find(dateStr => hasShiftTimeConflict(workerId, dateStr, startTime, endTime));
                 if (overlappingDate) {
                     showToast(`⚠️ ${overlappingDate} 날짜에 동일 스태프의 근무 시간대가 중복(겹침)됩니다! 분할 근무라면 시간대를 다르게 지정해 주세요.`);
                     return;
                 }
             }
 
-            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(startTime, endTime, breakMinutes);
+            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(startTime, endTime, breakMinutes, breakPaid);
             if (totalHours <= 0) {
                 showToast("실근무 시간이 0시간보다 적습니다. 시간을 정확히 입력해 주세요.");
                 return;
@@ -5031,9 +5807,9 @@
             const rawDurationHours = rawDurationMin / 60;
             let breakTimeWarning = "";
             if (rawDurationHours >= 8 && breakMinutes < 60) {
-                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 8시간 이상으로, 법정 의무 무급 휴게시간은 최소 1시간(60분)이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
+                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 8시간 이상으로, 법정 의무 휴게시간은 최소 1시간(60분)이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
             } else if (rawDurationHours >= 4 && breakMinutes < 30) {
-                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 4시간 이상으로, 법정 의무 무급 휴게시간은 최소 30분이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
+                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 4시간 이상으로, 법정 의무 휴게시간은 최소 30분이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
             }
 
             // 주 52시간(법정 연장근로 한도) 초과 여부 검사 - 임시 스태프도 포함 검사
@@ -5090,6 +5866,7 @@
                     startTime,
                     endTime,
                     breakMinutes,
+                    breakPaid,
                     hourlyRate,
                     totalHours,
                     nightHours,
@@ -5135,14 +5912,17 @@
                 }
             };
 
-            if (weeklyOverLimitMsg) {
-                triggerConfirm("⚠️ 주 52시간 초과 경고", weeklyOverLimitMsg, proceedAfterWeeklyCheck, "그대로 진행", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
-            } else {
-                proceedAfterWeeklyCheck();
-            }
+            const runWeeklyChecks = () => {
+                if (weeklyOverLimitMsg) {
+                    triggerConfirm("⚠️ 주 52시간 초과 경고", weeklyOverLimitMsg, proceedAfterWeeklyCheck, "그대로 진행", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
+                } else {
+                    proceedAfterWeeklyCheck();
+                }
+            };
+            guardLeaveConflict(workerId, workerName, targetDates, () => guardShiftInputSanity(workerId, hourlyRate, targetDates, runWeeklyChecks));
         }
         function renderEverything() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '등록된 지점 없음', optionNight: true, optionHoliday: true };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '등록된 사업장 없음', optionNight: true, optionHoliday: true };
             const workersList = workersMap[currentStoreId] || [];
             const shiftsList = shiftsMap[currentStoreId] || [];
 
@@ -5162,6 +5942,7 @@
             syncToggleSwitch(document.getElementById('toggleHolidayAllowance'), activeStore.optionHoliday);
             syncToggleSwitch(document.getElementById('panelToggleNightAllowance'), activeStore.optionNight);
             syncToggleSwitch(document.getElementById('panelToggleHolidayAllowance'), activeStore.optionHoliday);
+            syncToggleSwitch(document.getElementById('panelToggleIncludeResigned'), activeStore.includeResigned !== false);
 
             const filteredShifts = shiftsList.filter(s => s.date.startsWith(selectedMonth));
             filteredShifts.sort((a, b) => {
@@ -5193,8 +5974,8 @@
                     });
                 }
             });
-            // 렌더링 전용 통합 목록 (정식 + 임시, 퇴사자는 대시보드/보고서/근무일지 등 활성 뷰에서 제외 — 알바생 명부의 "퇴사자 보기"에서만 별도 확인)
-            const allRenderWorkers = [...workersList.filter(w => !w.isResigned), ...tempWorkers];
+            // 렌더링 전용 통합 목록 (정식 + 임시, 퇴사자는 대시보드/보고서/근무일지 등 활성 뷰에서 제외 — 스태프 명부의 "퇴사자 보기"에서만 별도 확인)
+            const allRenderWorkers = [...workersList.filter(w => !w.isResigned || isResignedIncludedInMonth(w, selectedMonth)), ...tempWorkers];
 
             document.getElementById('currentStoreNameTitle').innerText = activeStore.name;
             const splitM = selectedMonth.split('-');
@@ -5207,7 +5988,11 @@
             let totalPayrollSum = 0;
             let holidayEligibleCount = 0;
 
-            filteredShifts.forEach(s => {
+            // 퇴사자의 근무는 인건비 집계에서 빠지므로, 총시수·최근 목록·건수도 같은 기준(재직 스태프 + 임시 스태프)으로 맞춘다
+            const countedWorkerIds = new Set(allRenderWorkers.map(w => w.id));
+            const countedShifts = filteredShifts.filter(s => countedWorkerIds.has(s.workerId));
+
+            countedShifts.forEach(s => {
                 totalHoursSum += s.totalHours;
             });
 
@@ -5226,7 +6011,9 @@
                 if (!w._isTemp && w.healthDate) {
                     const diffDays = getDaysUntil(w.healthDate);
                     if (diffDays <= 30) {
-                        warningWorkers.push(`[${w.name}] 스태프 보건증 만료 ${diffDays}일 전 (${w.healthDate})`);
+                        warningWorkers.push(diffDays < 0
+                            ? `[${w.name}] 스태프 보건증·자격 만료됨 (${-diffDays}일 경과, ${w.healthDate})`
+                            : `[${w.name}] 스태프 보건증·자격 만료 ${diffDays}일 전 (${w.healthDate})`);
                     }
                 }
             });
@@ -5264,7 +6051,7 @@
 
             // 알림 센터 데이터 구성 및 벨 배지 갱신
             activeAlerts = [
-                { key: 'health', icon: 'alert-octagon', color: 'rose', title: '위생법 무단 미갱신 과태료 경보', items: warningWorkers },
+                { key: 'health', icon: 'alert-octagon', color: 'rose', title: '보건증·자격 만료 경보', items: warningWorkers },
                 { key: 'overlap', icon: 'triangle-alert', color: 'amber', title: '근무 시간 중복 감지', items: overlapMessages },
                 { key: 'substitute', icon: 'megaphone', color: 'orange', title: '잦은 대타 발생 - 스케줄 안정성 점검 필요', items: freqMessages }
             ];
@@ -5284,27 +6071,39 @@
                 renderAlertsCenterBody();
             }
 
-            document.getElementById('dashboard-workerCount').innerText = `${allRenderWorkers.length}명`;
+            document.getElementById('dashboard-workerCount').innerText = `${allRenderWorkers.filter(w => !w.isResigned).length}명`;
             document.getElementById('dashboard-totalHours').innerText = `${totalHoursSum.toFixed(1)}시간`;
             document.getElementById('dashboard-totalPayroll').innerText = `₩${totalPayrollSum.toLocaleString()}원`;
+            window.__dashPayrollTotal = totalPayrollSum;
+            renderBudgetMeter(totalPayrollSum);
             renderDashboardInsights();
             document.getElementById('dashboard-weeklyHolidayCount').innerText = `${holidayEligibleCount}명`;
 
             const formWorkerSelect = document.getElementById('form-worker');
+            const prevFormWorkerId = formWorkerSelect.value;
+            const selectableWorkers = workersList.filter(w => !w.isResigned); // 퇴사자에게 새 근무를 등록하면 보고서에서 보이지 않으므로 제외
             formWorkerSelect.innerHTML = '';
-            if (workersList.length === 0) {
+            if (selectableWorkers.length === 0) {
                 formWorkerSelect.innerHTML = `<option value="">등록된 스태프가 없습니다.</option>`;
                 document.getElementById('form-hourlyRate').value = String(getMinimumWage());
             } else {
-                workersList.forEach(w => {
-                    formWorkerSelect.innerHTML += `<option value="${w.id}">${w.name}</option>`;
+                selectableWorkers.forEach(w => {
+                    formWorkerSelect.innerHTML += `<option value="${w.id}">${escapeHtml(w.name)}</option>`;
                 });
+                // 다른 곳에서 화면이 다시 그려져도 방금 고른 스태프가 첫 번째 사람으로 되돌아가지 않게 유지
+                if (selectableWorkers.some(w => w.id === prevFormWorkerId)) formWorkerSelect.value = prevFormWorkerId;
                 onWorkerSelected(formWorkerSelect.value);
             }
 
             const recentTableBody = document.getElementById('dashboard-recentShiftsTable');
             recentTableBody.innerHTML = '';
-            const previewShifts = filteredShifts.slice(0, 10); // 아이패드 넉넉한 노출 보장
+            // '최근' 목록: 오늘 이전 근무를 최신순으로 10건 (오늘 이전 근무가 없으면 다가오는 근무 순)
+            const todayForRecentList = getLocalDateStr();
+            const pastOrTodayShifts = countedShifts.filter(s => s.date <= todayForRecentList);
+            const previewShifts = (pastOrTodayShifts.length > 0
+                ? pastOrTodayShifts.slice().sort((a, b) => b.date.localeCompare(a.date) || a.workerName.localeCompare(b.workerName))
+                : countedShifts
+            ).slice(0, 10);
             if (previewShifts.length === 0) {
                 recentTableBody.innerHTML = `<tr><td colspan="4" class="text-center py-6 text-slate-400 font-bold">이번 달 정산 데이터가 비어 있습니다.</td></tr>`;
             } else {
@@ -5312,8 +6111,8 @@
                     recentTableBody.innerHTML += `
                         <tr class="hover:bg-slate-50/70 border-b border-slate-50">
                             <td class="py-1.5 font-bold text-slate-900 flex items-center gap-0.5">
-                                ${s.isSubstitute ? `<span class="text-[10px] bg-orange-500 text-white px-1 py-0.2 rounded font-black" title="${s.originalWorkerName ? '원 근무자: ' + s.originalWorkerName : ''}">대타</span>` : ''}
-                                <span>${s.workerName}</span>
+                                ${s.isSubstitute ? `<span class="text-[10px] bg-orange-500 text-white px-1 py-0.2 rounded font-black" title="${s.originalWorkerName ? escapeHtml('원 근무자: ' + s.originalWorkerName) : ''}">대타</span>` : ''}
+                                <span>${escapeHtml(s.workerName)}</span>
                             </td>
                             <td class="py-1.5 text-slate-500">${s.date.substring(5)}</td>
                             <td class="py-1.5 text-right font-black text-slate-700">${s.totalHours}H</td>
@@ -5328,12 +6127,12 @@
             const shiftsGroupedContainer = document.getElementById('shifts-grouped-container');
             const shiftsMonthSummaryEl = document.getElementById('shifts-monthSummary');
             if (shiftsMonthSummaryEl) {
-                shiftsMonthSummaryEl.innerText = `이번 달 총 근무 ${filteredShifts.length}건 · 누적 인건비 ₩${totalPayrollSum.toLocaleString()}`;
+                shiftsMonthSummaryEl.innerText = `이번 달 총 근무 ${countedShifts.length}건 · 누적 인건비 ₩${totalPayrollSum.toLocaleString()}`;
             }
             shiftsGroupedContainer.innerHTML = '';
 
             if (allRenderWorkers.length === 0) {
-                shiftsGroupedContainer.innerHTML = `<div class="text-center py-8 text-slate-400 font-bold bg-white rounded-xl border border-slate-200">등록되어 있는 알바생이 없습니다. [알바생 명부] 탭에서 알바생을 먼저 추가해 주세요.</div>`;
+                shiftsGroupedContainer.innerHTML = `<div class="text-center py-8 text-slate-400 font-bold bg-white rounded-xl border border-slate-200">등록되어 있는 스태프가 없습니다. [스태프 명부] 탭에서 스태프를 먼저 추가해 주세요.</div>`;
             } else {
                 let searchFilteredWorkers = shiftsSearchQuery
                     ? allRenderWorkers.filter(w => w.name.toLowerCase().includes(shiftsSearchQuery.toLowerCase()))
@@ -5348,13 +6147,13 @@
                 if (searchFilteredWorkers.length === 0) {
                     shiftsGroupedContainer.innerHTML = shiftsSubstituteOnlyFilter
                         ? `<div class="text-center py-8 text-slate-400 font-bold bg-white rounded-xl border border-slate-200">이번 달 대타 근무 기록이 없습니다.</div>`
-                        : `<div class="text-center py-8 text-slate-400 font-bold bg-white rounded-xl border border-slate-200">"${shiftsSearchQuery}" 검색 결과와 일치하는 스태프가 없습니다.</div>`;
+                        : `<div class="text-center py-8 text-slate-400 font-bold bg-white rounded-xl border border-slate-200">"${escapeHtml(shiftsSearchQuery)}" 검색 결과와 일치하는 스태프가 없습니다.</div>`;
                 }
 
                 searchFilteredWorkers.forEach(w => {
                     const workerShifts = filteredShifts.filter(s => s.workerId === w.id && (!shiftsSubstituteOnlyFilter || s.isSubstitute));
                     const stats = getWorkerMonthlyStats(w.id, selectedMonth);
-                    const tempBadge = w._isTemp ? `<span class="text-[10px] bg-purple-100 text-purple-600 px-1 py-0.5 rounded font-black">임시</span>` : '';
+                    const tempBadge = w._isTemp ? `<span class="text-[10px] bg-purple-100 text-purple-600 px-1 py-0.5 rounded font-black">임시</span>` : (w.isResigned ? `<span class="text-[10px] bg-slate-200 text-slate-600 px-1 py-0.5 rounded font-black">퇴사</span>` : '');
 
                     // 이 스태프의 이번 달 중복 근무 건수
                     const workerOverlaps = detectOverlappingShifts(currentStoreId)
@@ -5397,7 +6196,7 @@
                                     </td>
                                     <td class="px-3 py-2 font-semibold text-slate-700">${s.startTime}</td>
                                     <td class="px-3 py-2 font-semibold text-slate-700">${s.endTime}</td>
-                                    <td class="px-3 py-2 text-right font-semibold text-slate-500">${s.breakMinutes || 0}분</td>
+                                    <td class="px-3 py-2 text-right font-semibold text-slate-500">${s.breakMinutes || 0}분${s.breakPaid ? ' <span class="text-[10px] text-sevenGreen font-black">유급</span>' : ''}</td>
                                     <td class="px-3 py-2 text-right font-semibold text-slate-600">₩${s.hourlyRate.toLocaleString()}</td>
                                     <td class="px-3 py-2 text-right font-black text-slate-800">${s.totalHours}H</td>
                                     <td class="px-3 py-2 text-right text-amber-600 font-black">${s.nightHours > 0 ? `${s.nightHours}H` : '-'}</td>
@@ -5425,11 +6224,11 @@
                             <div onclick="toggleAccordion('shift-content', '${w.id}')" class="px-3.5 py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-50/70 transition-all select-none">
                                 <div class="flex items-center space-x-2.5">
                                     <div class="w-7 h-7 rounded-lg ${w._isTemp ? 'bg-purple-50 text-purple-500' : 'bg-sevenGreen/10 text-sevenGreen'} flex items-center justify-center font-black text-xs flex-shrink-0">
-                                        ${w.name.charAt(0)}
+                                        ${escapeHtml(Array.from(w.name)[0] || '')}
                                     </div>
                                     <div>
                                         <div class="flex items-center gap-1.5">
-                                            <h4 class="font-black text-xs text-slate-900">${w.name}</h4>
+                                            <h4 class="font-black text-xs text-slate-900">${escapeHtml(w.name)}</h4>
                                             ${tempBadge}
                                             ${overlapBadge}
                                             <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.2 rounded font-bold">₩${w.defaultHourlyRate.toLocaleString()}</span>
@@ -5477,7 +6276,7 @@
             }
 
             // 월말 보고서 카드 출력
-            document.getElementById('reports-headerTitle').innerText = `${splitM[1]}월말 기준 지점 급여 대장 명세표`;
+            document.getElementById('reports-headerTitle').innerText = `${splitM[1]}월말 기준 사업장 급여 대장 명세표`;
             const reportContainer = document.getElementById('reports-container');
             reportContainer.innerHTML = '';
 
@@ -5486,14 +6285,14 @@
                 : allRenderWorkers;
 
             if (allRenderWorkers.length === 0) {
-                reportContainer.innerHTML = `<div class="col-span-3 text-center py-10 bg-white rounded-xl border border-slate-150 font-bold text-slate-400">등록된 알바생이 없습니다. [알바생 명부]에서 추가해 주세요.</div>`;
+                reportContainer.innerHTML = `<div class="col-span-3 text-center py-10 bg-white rounded-xl border border-slate-150 font-bold text-slate-400">등록된 스태프가 없습니다. [스태프 명부]에서 추가해 주세요.</div>`;
             } else if (reportSearchFilteredWorkers.length === 0) {
-                reportContainer.innerHTML = `<div class="col-span-3 text-center py-10 bg-white rounded-xl border border-slate-150 font-bold text-slate-400">"${shiftsSearchQuery}" 검색 결과와 일치하는 스태프가 없습니다.</div>`;
+                reportContainer.innerHTML = `<div class="col-span-3 text-center py-10 bg-white rounded-xl border border-slate-150 font-bold text-slate-400">"${escapeHtml(shiftsSearchQuery)}" 검색 결과와 일치하는 스태프가 없습니다.</div>`;
             } else {
                 reportSearchFilteredWorkers.forEach(w => {
                     const stats = getWorkerMonthlyStats(w.id, selectedMonth);
                     const isWeeklyHolidayTarget = stats.holidayAllowance > 0;
-                    const tempBadgeR = w._isTemp ? `<span class="bg-purple-100 text-purple-600 text-[10px] font-bold px-1.5 py-0.2 rounded-full">임시스태프</span>` : `<span class="bg-sevenGreen/10 text-sevenGreen text-[10px] font-bold px-1.5 py-0.2 rounded-full">세븐스태프</span>`;
+                    const tempBadgeR = w._isTemp ? `<span class="bg-purple-100 text-purple-600 text-[10px] font-bold px-1.5 py-0.2 rounded-full">임시스태프</span>` : (w.isResigned ? `<span class="bg-slate-200 text-slate-600 text-[10px] font-bold px-1.5 py-0.2 rounded-full">퇴사 · 마지막 달 정산</span>` : `<span class="bg-sevenGreen/10 text-sevenGreen text-[10px] font-bold px-1.5 py-0.2 rounded-full">정식 스태프</span>`);
                     const paid = isPaidStatus(w.id, selectedMonth);
                     const paidBadgeR = paid ? `<span class="bg-blue-100 text-blue-700 text-[10px] font-bold px-1.5 py-0.2 rounded-full ml-1">지급완료</span>` : `<span class="bg-rose-100 text-rose-600 text-[10px] font-bold px-1.5 py-0.2 rounded-full ml-1">미지급</span>`;
                     const reportSubCount = (shiftsMap[currentStoreId] || []).filter(s => s.workerId === w.id && s.date.startsWith(selectedMonth) && s.isSubstitute).length;
@@ -5623,8 +6422,8 @@
 
             if (rosterFilteredWorkers.length === 0) {
                 const emptyMsg = workerRosterSearchQuery
-                    ? `"${workerRosterSearchQuery}" 검색 결과와 일치하는 스태프가 없습니다.`
-                    : '등록된 알바생이 없습니다. 스태프를 먼저 등록해 주세요.';
+                    ? `"${escapeHtml(workerRosterSearchQuery)}" 검색 결과와 일치하는 스태프가 없습니다.`
+                    : '등록된 스태프가 없습니다. 스태프를 먼저 등록해 주세요.';
                 workersGrid.innerHTML = `<div class="text-center py-10 text-slate-400 font-bold bg-slate-50 rounded-xl border-2 border-dashed">${emptyMsg}</div>`;
             } else {
                 rosterFilteredWorkers.forEach(w => {
@@ -5638,19 +6437,19 @@
                     if (w.healthDate) {
                         const diffDays = getDaysUntil(w.healthDate);
                         if (diffDays < 0) {
-                            healthBadgeR = `<span class="bg-rose-100 text-sevenRed px-1.5 py-0.5 rounded font-black">보건증 만료</span>`;
+                            healthBadgeR = `<span class="bg-rose-100 text-sevenRed px-1.5 py-0.5 rounded font-black">보건증·자격 만료</span>`;
                         } else if (diffDays <= 30) {
-                            healthBadgeR = `<span class="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-black">보건증 D-${diffDays}</span>`;
+                            healthBadgeR = `<span class="bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-black">보건증·자격 D-${diffDays}</span>`;
                         }
                     }
                     
                     const docLabels = {
                         idCard: '신분증',
                         contract: '계약서',
-                        health: '보건증',
+                        health: '보건증·자격증',
                         register: '등본',
                         resume: '이력서',
-                        minorPermit: '근로허가'
+                        minorPermit: '근로허가증'
                     };
 
                     let docBadgesHTML = '';
@@ -5667,9 +6466,9 @@
                         }
                     }
 
-                    // 미성년자(만 18세 이하) 배지 계산
+                    // 연소자(만 18세 미만) 배지 계산
                     const workerAge = w.birthDate ? calculateAge(w.birthDate) : null;
-                    const minorBadgeR = (workerAge !== null && workerAge < 19)
+                    const minorBadgeR = (workerAge !== null && workerAge < 18)
                         ? `<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded" title="만 ${workerAge}세 · 연소자 보호 규정 확인 필요">연소자(만 ${workerAge}세)</span>`
                         : '';
 
@@ -5703,11 +6502,11 @@
                             <div onclick="toggleAccordion('worker-content', '${w.id}')" class="px-3.5 py-2.5 flex justify-between items-center cursor-pointer hover:bg-slate-50/70 transition-all select-none">
                                 <div class="flex items-center space-x-2.5">
                                     <div class="w-7 h-7 rounded-lg bg-sevenGreen/10 text-sevenGreen flex items-center justify-center font-black text-xs flex-shrink-0">
-                                        ${w.name.charAt(0)}
+                                        ${escapeHtml(Array.from(w.name)[0] || '')}
                                     </div>
                                     <div>
                                         <div class="flex items-center gap-1.5">
-                                            <h4 class="font-black text-xs text-slate-900">${w.name}</h4>
+                                            <h4 class="font-black text-xs text-slate-900">${escapeHtml(w.name)}</h4>
                                             <span class="text-[11px] bg-sevenGreen/5 text-sevenGreen px-2 py-0.2 rounded font-bold font-sans">₩${w.defaultHourlyRate.toLocaleString()}</span>
                                         </div>
                                     </div>
@@ -5718,7 +6517,7 @@
                                         ${w.deduction > 0 ? `<span class="bg-orange-50 text-sevenOrange px-1.5 py-0.5 rounded">공제 ₩${w.deduction.toLocaleString()}</span>` : ''}
                                         ${w.taxWithholding ? `<span class="bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded">3.3% 원천징수</span>` : ''}
                                         ${isInsuranceEligible ? `<span class="bg-sky-50 text-sky-700 px-1.5 py-0.5 rounded">4대보험 대상</span>` : ''}
-                                        ${w.linkedStoreCount > 1 ? `<span class="bg-violet-50 text-violet-700 px-1.5 py-0.5 rounded" title="다른 지점에서도 동일 정보로 근무 중">지점간 공동등록 (${w.linkedStoreCount}곳)</span>` : ''}
+                                        ${w.linkedStoreCount > 1 ? `<span class="bg-violet-50 text-violet-700 px-1.5 py-0.5 rounded" title="다른 사업장에서도 동일 정보로 근무 중">사업장 간 공동등록 (${w.linkedStoreCount}곳)</span>` : ''}
                                         ${healthBadgeR}
                                         ${contractBadgeR}
                                         ${minorBadgeR}
@@ -5736,15 +6535,15 @@
                                     <div class="space-y-1 text-[13px] flex-grow font-semibold">
                                         <p class="font-bold text-slate-600 flex items-center gap-1">
                                             <i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i> 
-                                            <span>${w.phone || '연락처 미기입'}</span>
+                                            <span>${escapeHtml(w.phone) || '연락처 미기입'}</span>
                                         </p>
                                         <p class="text-slate-500 flex items-center gap-1">
                                             <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i> 
-                                            <span>보건증 만료 예정일: ${w.healthDate || '미기입'}</span>
+                                            <span>보건증·자격 만료 예정일: ${w.healthDate || '미기입'}</span>
                                         </p>
                                         <p class="text-slate-500 flex items-center gap-1">
                                             <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i> 
-                                            <span class="break-all">${w.address || '주소 미기입'}</span>
+                                            <span class="break-all">${escapeHtml(w.address) || '주소 미기입'}</span>
                                         </p>
                                         ${w.hireDate ? `
                                             <p class="text-slate-500 flex items-center gap-1">
@@ -5767,13 +6566,13 @@
                                         ${w.emergencyContact ? `
                                             <p class="text-rose-500 flex items-center gap-1 font-bold">
                                                 <i data-lucide="phone-call" class="w-3.5 h-3.5 text-rose-500 flex-shrink-0"></i>
-                                                <span>비상연락처: ${w.emergencyContact}${w.emergencyRelation ? ' (' + w.emergencyRelation + ')' : ''}</span>
+                                                <span>비상연락처: ${escapeHtml(w.emergencyContact)}${w.emergencyRelation ? ' (' + escapeHtml(w.emergencyRelation) + ')' : ''}</span>
                                             </p>
                                         ` : ''}
                                         ${w.docFile ? `
                                             <p class="text-sky-600 flex items-center gap-1 font-bold">
                                                 <i data-lucide="paperclip" class="w-3.5 h-3.5 text-sky-500 flex-shrink-0"></i>
-                                                <a href="${w.docFile.data}" download="${w.docFile.name}" onclick="event.stopPropagation()" class="underline hover:text-sky-800">${w.docFile.name} 다운로드</a>
+                                                <a href="${w.docFile.data}" download="${escapeHtml(w.docFile.name)}" onclick="event.stopPropagation()" class="underline hover:text-sky-800">${escapeHtml(w.docFile.name)} 다운로드</a>
                                             </p>
                                         ` : ''}
                                         ${w.deduction > 0 ? `
@@ -5785,13 +6584,13 @@
                                         ${w.defaultStart ? `
                                             <p class="text-sevenGreen flex items-center gap-1 font-bold">
                                                 <i data-lucide="clock" class="w-3.5 h-3.5 text-sevenGreen flex-shrink-0"></i>
-                                                <span>기본 근무: ${w.defaultStart} ~ ${w.defaultEnd} (휴게 ${w.defaultBreak || 0}분)${Array.isArray(w.autoDays) && w.autoDays.length > 0 ? ' · 자동 등록: ' + w.autoDays.map(d => '일월화수목금토'[d]).join('·') : ''}</span>
+                                                <span>기본 근무: ${w.defaultStart} ~ ${w.defaultEnd} (${w.defaultBreakPaid ? '유급 ' : ''}휴게 ${w.defaultBreak || 0}분)${Array.isArray(w.autoDays) && w.autoDays.length > 0 ? ' · 자동 등록: ' + w.autoDays.map(d => '일월화수목금토'[d]).join('·') + ((stores.find(st => st.id === currentStoreId) || {}).autoRegister === false ? ' (사업장 설정에서 꺼짐)' : '') : ''}</span>
                                             </p>
                                         ` : ''}
                                         ${w.notes ? `
                                             <div class="text-amber-700 bg-amber-50 p-2 rounded-lg font-medium border border-amber-100 mt-0.5 flex items-start gap-1 max-w-lg">
                                                 <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0 text-amber-600 mt-0.5"></i> 
-                                                <span class="break-all text-[12px]">${w.notes}</span>
+                                                <span class="break-all text-[12px]">${escapeHtml(w.notes)}</span>
                                             </div>
                                         ` : ''}
                                     </div>
@@ -5799,10 +6598,10 @@
                                         <button onclick="openEditWorkerModal('${w.id}')" aria-label="스태프 정보 수정" class="text-slate-400 hover:text-sevenGreen transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center bg-white rounded-lg border border-slate-150" title="수정">
                                             <i data-lucide="edit-3" class="w-4 h-4"></i>
                                         </button>
-                                        <button onclick="toggleWorkerResignedStatus('${w.id}', '${w.name}')" aria-label="${w.isResigned ? '재직 복귀' : '퇴사 처리'}" class="text-slate-400 hover:text-amber-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center bg-white rounded-lg border border-slate-150" title="${w.isResigned ? '재직 복귀' : '퇴사 처리'}">
+                                        <button onclick="toggleWorkerResignedStatus('${w.id}')" aria-label="${w.isResigned ? '재직 복귀' : '퇴사 처리'}" class="text-slate-400 hover:text-amber-600 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center bg-white rounded-lg border border-slate-150" title="${w.isResigned ? '재직 복귀' : '퇴사 처리'}">
                                             <i data-lucide="${w.isResigned ? 'user-check' : 'user-x'}" class="w-4 h-4"></i>
                                         </button>
-                                        <button onclick="deleteWorker('${w.id}', '${w.name}')" aria-label="스태프 삭제" class="text-slate-400 hover:text-sevenRed transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center bg-white rounded-lg border border-slate-150" title="삭제">
+                                        <button onclick="deleteWorker('${w.id}')" aria-label="스태프 삭제" class="text-slate-400 hover:text-sevenRed transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center bg-white rounded-lg border border-slate-150" title="삭제">
                                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                                         </button>
                                     </div>
@@ -5826,31 +6625,32 @@
                 const isActive = st.id === currentStoreId;
                 storeSettingsList.innerHTML += `
                     <div class="flex items-center gap-1 bg-white p-1.5 rounded-lg border ${isActive ? 'border-sevenGreen ring-1 ring-sevenGreen' : 'border-slate-200'} text-[13px] font-semibold">
-                        <button onclick="event.stopPropagation(); toggleFavoriteStore('${st.id}')" aria-label="즐겨찾기 지점으로 지정" class="flex-shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-50" title="즐겨찾기">
+                        <button onclick="event.stopPropagation(); toggleFavoriteStore('${st.id}')" aria-label="즐겨찾기 사업장으로 지정" class="flex-shrink-0 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg hover:bg-amber-50" title="즐겨찾기">
                             <i data-lucide="star" class="w-4 h-4 ${st.isFavorite ? 'text-amber-400 fill-amber-400' : 'text-slate-300'}"></i>
                         </button>
-                        <button onclick="renameStoreInline('${st.id}')" class="flex-grow text-left font-bold ${isActive ? 'text-sevenGreen' : 'text-slate-700'} truncate min-h-[36px] flex items-center gap-1" title="클릭해서 지점명 수정">
+                        <button onclick="renameStoreInline('${st.id}')" class="flex-grow text-left font-bold ${isActive ? 'text-sevenGreen' : 'text-slate-700'} truncate min-h-[36px] flex items-center gap-1" title="클릭해서 사업장명 수정">
                             <span class="truncate">${st.name}</span>
                             ${isActive ? `<span class="text-[10px] bg-sevenGreen text-white px-1.5 py-0.5 rounded-full flex-shrink-0">편집중</span>` : ''}
                         </button>
+                        <button onclick="event.stopPropagation(); toggleStoreAutoRegister('${st.id}')" aria-pressed="${st.autoRegister !== false}" aria-label="이 사업장 고정 근무 자동 등록 ${st.autoRegister !== false ? '끄기' : '켜기'}" title="고정 근무 요일 자동 등록 ${st.autoRegister !== false ? 'ON (눌러서 끄기)' : 'OFF (눌러서 켜기)'}" class="flex-shrink-0 text-[11px] font-black px-2 min-h-[36px] rounded-lg border transition-all ${st.autoRegister !== false ? 'bg-emerald-50 text-sevenGreen border-emerald-200' : 'bg-slate-100 text-slate-400 border-slate-200'}">자동 ${st.autoRegister !== false ? 'ON' : 'OFF'}</button>
                         ${!isActive ? `
                             <button onclick="selectStoreFromSwitcher('${st.id}')" class="flex-shrink-0 text-[11px] font-bold bg-slate-100 hover:bg-sevenGreen hover:text-white text-slate-600 px-2 min-h-[36px] rounded-lg transition-all">전환</button>
                         ` : ''}
-                        <button onclick="deleteStore('${st.id}', '${st.name}')" aria-label="지점 삭제" class="text-slate-400 hover:text-sevenRed transition-all min-w-[36px] min-h-[36px] flex items-center justify-center flex-shrink-0">
+                        <button onclick="deleteStore('${st.id}', '${st.name}')" aria-label="사업장 삭제" class="text-slate-400 hover:text-sevenRed transition-all min-w-[36px] min-h-[36px] flex items-center justify-center flex-shrink-0">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
                 `;
             });
 
-            // 지점설정 패널 내 "현재 편집 중인 지점" 라벨 및 야간/주휴 토글 상태 동기화 (헤더의 토글과 동일한 값을 반영)
+            // 사업장 설정 패널 내 "현재 편집 중인 사업장" 라벨 및 야간/주휴 토글 상태 동기화 (헤더의 토글과 동일한 값을 반영)
             const storePanelLabel = document.getElementById('storePanelActiveStoreLabel');
             if (storePanelLabel) {
                 const activeStoreForPanel = stores.find(st => st.id === currentStoreId);
-                storePanelLabel.innerText = `현재 편집 중인 지점: ${activeStoreForPanel ? activeStoreForPanel.name : '-'}`;
+                storePanelLabel.innerText = `현재 편집 중인 사업장: ${activeStoreForPanel ? activeStoreForPanel.name : '-'}`;
             }
 
-            // 신규 스태프 등록 폼의 지점 다중 선택 체크박스 (기존 체크 상태는 보존, 새 지점은 미체크 기본값)
+            // 신규 스태프 등록 폼의 사업장 다중 선택 체크박스 (기존 체크 상태는 보존, 새 사업장은 미체크 기본값)
             const newWorkerStoreCheckboxes = document.getElementById('newWorkerStoreCheckboxes');
             if (newWorkerStoreCheckboxes) {
                 const prevChecked = new Set(
@@ -5866,9 +6666,10 @@
                         </label>
                     `;
                 }).join('');
+                renderNewWorkerAutoStoreCheckboxes();
             }
 
-            // 일자별 필요 인원 목표 입력값 동기화 (현재 지점 기준, 포커스 중이면 덮어쓰지 않음)
+            // 일자별 필요 인원 목표 입력값 동기화 (현재 사업장 기준, 포커스 중이면 덮어쓰지 않음)
             const minStaffWeekdayInput = document.getElementById('minStaffWeekdayInput');
             const minStaffWeekendInput = document.getElementById('minStaffWeekendInput');
             if (minStaffWeekdayInput && minStaffWeekendInput && document.activeElement !== minStaffWeekdayInput && document.activeElement !== minStaffWeekendInput) {
@@ -5877,13 +6678,21 @@
                 minStaffWeekendInput.value = activeStoreForTarget.minStaffWeekend || 0;
             }
 
+            // 월 인건비 예산 입력값 동기화 (포커스 중이면 덮어쓰지 않음) + 마지막 백업 표시
+            const monthlyBudgetInput = document.getElementById('monthlyBudgetInput');
+            if (monthlyBudgetInput && document.activeElement !== monthlyBudgetInput) {
+                const activeStoreForBudget = stores.find(st => st.id === currentStoreId) || {};
+                monthlyBudgetInput.value = activeStoreForBudget.monthlyBudget || 0;
+            }
+            updateLastBackupLabel();
+
 
             renderCalendar();
             lucide.createIcons();
             saveStateToStorage();
         }
 
-        // --- 7. 알바생 시급 연동 및 세부 서류 바인딩 ---
+        // --- 7. 스태프 시급 연동 및 세부 서류 바인딩 ---
         // 엑셀 파일로 스태프 명단 일괄 등록 (이름/시급/연락처/공제액/원천징수 컬럼 지원)
         function importWorkersFromExcel(event) {
             const file = event.target.files[0];
@@ -5917,8 +6726,13 @@
                             skippedCount++;
                             return;
                         }
-                        const rate = Math.max(0, Number(row['시급'] || row['hourlyRate'] || getMinimumWage()));
-                        const deduction = Math.max(0, Number(row['공제액'] || row['deduction'] || 0));
+                        // '10,320' · '10320원' 같은 문자형 숫자도 읽고, 숫자가 아니면 기본값 사용
+                        const toNumber = (v, fallback) => {
+                            const n = Number(String(v === undefined || v === null ? '' : v).replace(/[,\s원₩]/g, ''));
+                            return (String(v).trim() !== '' && Number.isFinite(n)) ? n : fallback;
+                        };
+                        const rate = Math.max(0, toNumber(row['시급'] || row['hourlyRate'], getMinimumWage()));
+                        const deduction = Math.max(0, toNumber(row['공제액'] || row['deduction'], 0));
                         const phone = String(row['연락처'] || row['phone'] || '').trim();
                         const taxFlag = String(row['원천징수'] || row['taxWithholding'] || '').trim();
                         const taxWithholding = taxFlag === 'O' || taxFlag === 'o' || taxFlag.toUpperCase() === 'Y' || taxFlag === '적용';
@@ -5967,7 +6781,7 @@
                 const select = document.getElementById(selectId);
                 const workersList = workersMap[currentStoreId] || [];
                 select.innerHTML = '<option value="">선택 안 함</option>' +
-                    workersList.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+                    workersList.map(w => `<option value="${w.id}">${escapeHtml(w.name)}</option>`).join('');
             } else {
                 wrap.classList.add('hidden');
             }
@@ -5989,7 +6803,9 @@
                 if (worker.defaultBreak !== undefined) {
                     document.getElementById('form-breakMinutes').value = String(worker.defaultBreak);
                 }
+                document.getElementById('form-breakPaid').value = worker.defaultBreakPaid ? '1' : '0';
             }
+            updateShiftFormPreview();
         }
 
         function openEditWorkerModal(workerId) {
@@ -6015,6 +6831,7 @@
             document.getElementById('editWorkerDefaultStart').value = worker.defaultStart || '09:00';
             document.getElementById('editWorkerDefaultEnd').value   = worker.defaultEnd   || '18:00';
             document.getElementById('editWorkerDefaultBreak').value = String(worker.defaultBreak !== undefined ? worker.defaultBreak : 30);
+            document.getElementById('editWorkerBreakPaid').checked = !!worker.defaultBreakPaid;
             writeAutoDays('editWorker', worker.autoDays || []);
 
             document.getElementById('editWorkerModal').classList.remove('hidden');
@@ -6059,6 +6876,7 @@
                     worker.defaultStart = document.getElementById('editWorkerDefaultStart').value || '09:00';
                     worker.defaultEnd   = document.getElementById('editWorkerDefaultEnd').value   || '18:00';
                     worker.defaultBreak = Number(document.getElementById('editWorkerDefaultBreak').value || 30);
+                    worker.defaultBreakPaid = document.getElementById('editWorkerBreakPaid').checked;
                     // 고정 근무 요일: 새로 켜는 경우에만 오늘부터 시작(과거 소급 등록 방지)
                     const wasAutoOn = Array.isArray(worker.autoDays) && worker.autoDays.length > 0;
                     worker.autoDays = readAutoDays('editWorker');
@@ -6106,13 +6924,26 @@
         }
 
         function saveStateToStorage() {
-            localStorage.setItem('seven_stores_live_v4', JSON.stringify(stores));
-            localStorage.setItem('seven_activeStore_id_v4', currentStoreId);
-            localStorage.setItem('seven_workers_live_v4', JSON.stringify(workersMap));
-            localStorage.setItem('seven_shifts_live_v4', JSON.stringify(shiftsMap));
-            localStorage.setItem('seven_pos_history_v4', JSON.stringify(posHistoryMap));
-            localStorage.setItem('seven_paid_status_v4', JSON.stringify(paidStatusMap));
-            localStorage.setItem('seven_selected_month_live_v4', selectedMonth);
+            try {
+                localStorage.setItem('seven_stores_live_v4', JSON.stringify(stores));
+                localStorage.setItem('seven_activeStore_id_v4', currentStoreId);
+                localStorage.setItem('seven_workers_live_v4', JSON.stringify(workersMap));
+                localStorage.setItem('seven_shifts_live_v4', JSON.stringify(shiftsMap));
+                localStorage.setItem('seven_pos_history_v4', JSON.stringify(posHistoryMap));
+                localStorage.setItem('seven_paid_status_v4', JSON.stringify(paidStatusMap));
+                localStorage.setItem('seven_leaves_live_v1', JSON.stringify(leavesMap));
+                localStorage.setItem('seven_selected_month_live_v4', selectedMonth);
+                return true;
+            } catch (err) {
+                // 브라우저 저장 공간(약 5MB) 초과 등: 저장이 조용히 실패하지 않도록 경고 (30초에 한 번만)
+                console.error('저장 실패', err);
+                const now = Date.now();
+                if (!window.__lastStorageWarnAt || now - window.__lastStorageWarnAt > 30000) {
+                    window.__lastStorageWarnAt = now;
+                    showToast('⚠️ 저장 공간이 부족해 변경 내용이 저장되지 않았습니다. 첨부 파일을 줄이거나 백업 후 정리해 주세요.');
+                }
+                return false;
+            }
         }
 
         function showToast(text) {
@@ -6169,7 +7000,7 @@
                             </div>
                             <div class="flex-grow space-y-0.5">
                                 <h4 class="font-black ${c.title}">${a.title} (${a.items.length}건)</h4>
-                                <p class="${c.text} font-semibold leading-relaxed">${a.items.map(i => `• ${i}`).join('<br>')}</p>
+                                <p class="${c.text} font-semibold leading-relaxed">${a.items.map(i => `• ${escapeHtml(i)}`).join('<br>')}</p>
                             </div>
                         </div>`;
                 }).join('');
@@ -6249,7 +7080,7 @@
             document.getElementById('storeNoticeTextarea').value = localStorage.getItem(`seven_notice_${currentStoreId}`) || '';
             initStoreSelectorDOM();
             renderEverything();
-            showToast(`관리 점포를 전환했습니다.`);
+            showToast(`관리 사업장을 전환했습니다.`);
         }
 
         function toggleStoreManagerPanel() {
@@ -6261,12 +7092,12 @@
             const input = document.getElementById('newStoreNameInput');
             const name = input.value.trim();
             if (!name) {
-                showToast("지점명을 정확히 입력해 주세요.");
+                showToast("사업장명을 정확히 입력해 주세요.");
                 return;
             }
 
             const id = 'st_' + Date.now();
-            stores.push({ id, name, optionNight: true, optionHoliday: true });
+            stores.push({ id, name, optionNight: true, optionHoliday: true, autoRegister: true });
             workersMap[id] = [];
             shiftsMap[id] = [];
             posHistoryMap[id] = [];
@@ -6276,40 +7107,41 @@
             
             initStoreSelectorDOM();
             renderEverything();
-            showToast(`"${name}" 매장 장부가 정상적으로 생성되었습니다.`);
+            showToast(`"${name}" 사업장 장부가 정상적으로 생성되었습니다.`);
         }
 
-        // 지점명을 목록에서 바로 클릭해서 수정 (prompt 방식 - 별도 모달 없이 빠르게 처리)
+        // 사업장명을 목록에서 바로 클릭해서 수정 (prompt 방식 - 별도 모달 없이 빠르게 처리)
         function renameStoreInline(id) {
             const store = stores.find(st => st.id === id);
             if (!store) return;
-            const newName = prompt('지점명을 수정하세요.', store.name);
+            const newName = prompt('사업장명을 수정하세요.', store.name);
             if (newName === null) return; // 취소
             const trimmed = newName.trim();
             if (!trimmed) {
-                showToast('지점명은 비워둘 수 없습니다.');
+                showToast('사업장명은 비워둘 수 없습니다.');
                 return;
             }
             store.name = trimmed;
             initStoreSelectorDOM();
             renderEverything();
-            showToast(`지점명이 "${trimmed}"(으)로 변경되었습니다.`);
+            showToast(`사업장명이 "${trimmed}"(으)로 변경되었습니다.`);
         }
 
         function deleteStore(id, name) {
             if (stores.length <= 1) {
-                showToast("최소 1개의 매장은 유지되어야 합니다.");
+                showToast("최소 1개의 사업장은 유지되어야 합니다.");
                 return;
             }
 
             triggerConfirm(
-                "⚠️ 매장 영구 삭제",
-                `"${name}" 가맹 장부를 완전히 파기하시겠습니까? 관련 소속 알바생 명단과 모든 누적 근무 일지가 영구히 복구 불가능하게 삭제됩니다.`,
+                "⚠️ 사업장 영구 삭제",
+                `"${name}" 사업장 장부를 완전히 파기하시겠습니까? 관련 소속 스태프 명단과 모든 누적 근무 일지가 영구히 복구 불가능하게 삭제됩니다.`,
                 () => {
                     stores = stores.filter(st => st.id !== id);
                     delete workersMap[id];
                     delete shiftsMap[id];
                     delete posHistoryMap[id];
+                    delete leavesMap[id];
 
                     if (currentStoreId === id) {
                         currentStoreId = stores[0].id;
@@ -6317,9 +7149,45 @@
 
                     initStoreSelectorDOM();
                     renderEverything();
-                    showToast(`"${name}" 지점이 정리되었습니다.`);
+                    showToast(`"${name}" 사업장이 정리되었습니다.`);
                 }
             );
+        }
+
+        // 첨부 서류 준비: 사진은 긴 변 1280px JPEG로 자동 축소, PDF 등은 1MB 이하만 허용 (브라우저 저장 공간 한계 때문)
+        function prepareDocAttachment(file) {
+            return new Promise((resolve, reject) => {
+                if (file.type && file.type.startsWith('image/')) {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.max(1, Math.round(img.width * scale));
+                        canvas.height = Math.max(1, Math.round(img.height * scale));
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, canvas.width, canvas.height);
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        URL.revokeObjectURL(url);
+                        resolve({ name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.75) });
+                    };
+                    img.onerror = () => {
+                        URL.revokeObjectURL(url);
+                        reject('이미지를 읽지 못했습니다. JPG/PNG 사진으로 다시 선택해 주세요.');
+                    };
+                    img.src = url;
+                    return;
+                }
+                if (file.size > 1024 * 1024) {
+                    reject('PDF 등 문서 첨부는 1MB 이하만 가능합니다. 사진으로 촬영해 첨부해 주세요.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = () => resolve({ name: file.name, type: file.type, data: reader.result });
+                reader.onerror = () => reject('첨부 파일을 읽지 못했습니다. 다시 선택해 주세요.');
+                reader.readAsDataURL(file);
+            });
         }
 
         function addWorker() {
@@ -6345,15 +7213,15 @@
             const docFileInput = document.getElementById('newWorkerDocFile');
 
             if (!name) {
-                showToast("알바생 이름을 채워주세요.");
+                showToast("스태프 이름을 채워주세요.");
                 return;
             }
             if (selectedStoreIds.length === 0) {
-                showToast("등록할 지점을 최소 1곳 이상 선택해 주세요.");
+                showToast("등록할 사업장을 최소 1곳 이상 선택해 주세요.");
                 return;
             }
 
-            const extraFields = { hireDate, birthDate, contractRenewalDate, emergencyContact, emergencyRelation, autoDays: readAutoDays('newWorker') };
+            const extraFields = { hireDate, birthDate, contractRenewalDate, emergencyContact, emergencyRelation, autoDays: readAutoDays('newWorker'), autoStoreIds: Array.from(document.querySelectorAll('#newWorkerAutoStoreCheckboxes input[type="checkbox"]:checked')).map(el => el.value) };
 
             const proceedToRegister = (docFileData) => {
                 if (rate < getMinimumWage()) {
@@ -6370,16 +7238,10 @@
             };
 
             if (docFileInput && docFileInput.files && docFileInput.files[0]) {
-                const file = docFileInput.files[0];
-                if (file.size > 5 * 1024 * 1024) {
-                    showToast("첨부 파일 크기는 5MB 이하만 가능합니다.");
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = (e) => {
-                    proceedToRegister({ name: file.name, type: file.type, data: e.target.result });
-                };
-                reader.readAsDataURL(file);
+                prepareDocAttachment(docFileInput.files[0]).then(
+                    proceedToRegister,
+                    (msg) => showToast(typeof msg === 'string' ? msg : '첨부 파일을 처리하지 못했습니다. 다른 파일을 선택해 주세요.')
+                );
             } else {
                 proceedToRegister(null);
             }
@@ -6395,9 +7257,12 @@
                 minorPermit: document.getElementById('doc-minorPermit').checked
             };
 
-            // 여러 지점에 동시 등록되는 경우 동일인 식별을 위한 공용 globalId 부여
+            // 여러 사업장에 동시 등록되는 경우 동일인 식별을 위한 공용 globalId 부여
             const globalId = 'g_' + Date.now();
             storeIds.forEach(storeId => {
+                // 고정 근무 요일은 '자동 등록할 사업장'으로 고른 사업장의 스태프에만 적용 (선택 정보가 없으면 모든 등록 사업장에 적용)
+                const useAuto = (extraFields.autoDays || []).length > 0 &&
+                    (!Array.isArray(extraFields.autoStoreIds) || extraFields.autoStoreIds.includes(storeId));
                 const newW = {
                     id: 'w_' + Date.now() + '_' + storeId,
                     globalId,
@@ -6413,6 +7278,7 @@
                     defaultStart,
                     defaultEnd,
                     defaultBreak,
+                    defaultBreakPaid: !!(document.getElementById('newWorkerBreakPaid') && document.getElementById('newWorkerBreakPaid').checked),
                     documents: docs,
                     hireDate: extraFields.hireDate || '',
                     birthDate: extraFields.birthDate || '',
@@ -6423,8 +7289,8 @@
                     isResigned: false,
                     resignedDate: '',
                     // 고정 근무 요일 자동 등록: 선택한 요일이 있으면 오늘부터 자동 등록 시작
-                    autoDays: extraFields.autoDays || [],
-                    autoLastDate: (extraFields.autoDays || []).length > 0 ? addDaysToDateStr(getLocalDateStr(), -1) : ''
+                    autoDays: useAuto ? [...extraFields.autoDays] : [],
+                    autoLastDate: useAuto ? addDaysToDateStr(getLocalDateStr(), -1) : ''
                 };
                 const currentWorkers = workersMap[storeId] || [];
                 workersMap[storeId] = [...currentWorkers, newW];
@@ -6454,6 +7320,7 @@
             document.getElementById('newWorkerDefaultStart').value = '09:00';
             document.getElementById('newWorkerDefaultEnd').value = '16:00';
             document.getElementById('newWorkerDefaultBreak').value = '30';
+            if (document.getElementById('newWorkerBreakPaid')) document.getElementById('newWorkerBreakPaid').checked = false;
             for (let d = 0; d < 7; d++) { const cb = document.getElementById('newWorkerAutoDay-' + d); if (cb) cb.checked = false; }
             
             document.getElementById('doc-idCard').checked = false;
@@ -6463,28 +7330,33 @@
             document.getElementById('doc-resume').checked = false;
             document.getElementById('doc-minorPermit').checked = false;
 
+            // 등록 직후 오늘 분 자동 등록 (다음 실행 주기를 기다리지 않음)
+            const autoCreated = runAutoShiftRegistration();
             const storeNames = stores.filter(st => storeIds.includes(st.id)).map(st => st.name).join(', ');
-            showToast(storeIds.length > 1
-                ? `"${name}" 님이 ${storeIds.length}개 지점(${storeNames})에 동시 등록 완료되었습니다.`
-                : `"${name}" 님이 신규 스태프로 등록 완료되었습니다.`);
+            showToast((storeIds.length > 1
+                ? `"${name}" 님이 ${storeIds.length}개 사업장(${storeNames})에 동시 등록 완료되었습니다.`
+                : `"${name}" 님이 신규 스태프로 등록 완료되었습니다.`) + (autoCreated > 0 ? ` (오늘 근무 ${autoCreated}건 자동 등록)` : ''));
 
-            // 다음 등록을 위해 체크박스를 현재 지점만 체크된 상태로 리셋
+            // 다음 등록을 위해 체크박스를 현재 사업장만 체크된 상태로 리셋
             document.querySelectorAll('#newWorkerStoreCheckboxes input[type="checkbox"]').forEach(el => {
                 el.checked = (el.value === currentStoreId);
             });
+            renderNewWorkerAutoStoreCheckboxes();
             renderEverything();
         }
 
         function deleteWorker(id, name) {
+            name = name || ((workersMap[currentStoreId] || []).find(w => w.id === id) || {}).name || '';
             triggerConfirm(
-                "👤 알바생 명부 영구 삭제",
-                `"${name}" 파트타이머와 이전 모든 근무 일지를 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다. (급여 이력을 남기고 싶다면 삭제 대신 옆의 "퇴사 처리" 버튼을 이용해 주세요)`,
+                "👤 스태프 명부 영구 삭제",
+                `"${name}" 스태프와 이전 모든 근무 일지를 영구적으로 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다. (급여 이력을 남기고 싶다면 삭제 대신 옆의 "퇴사 처리" 버튼을 이용해 주세요)`,
                 () => {
                     const currentWorkers = workersMap[currentStoreId] || [];
                     const currentShifts = shiftsMap[currentStoreId] || [];
 
                     workersMap[currentStoreId] = currentWorkers.filter(w => w.id !== id);
                     shiftsMap[currentStoreId] = currentShifts.filter(s => s.workerId !== id);
+                    leavesMap[currentStoreId] = getStoreLeaves().filter(l => l.workerId !== id);
 
                     showToast(`"${name}" 스태프가 정리되었습니다.`);
                     renderEverything();
@@ -6496,6 +7368,7 @@
         function toggleWorkerResignedStatus(id, name) {
             const worker = (workersMap[currentStoreId] || []).find(w => w.id === id);
             if (!worker) return;
+            name = name || worker.name;
 
             if (worker.isResigned) {
                 worker.isResigned = false;
@@ -6528,6 +7401,7 @@
             const startTime = document.getElementById('form-startTime').value;
             const endTime = document.getElementById('form-endTime').value;
             const breakMinutes = Number(document.getElementById('form-breakMinutes').value || 0);
+            const breakPaid = document.getElementById('form-breakPaid').value === '1';
             const isSubstitute = document.getElementById('form-isSubstitute').checked;
             const originalWorkerSelect = document.getElementById('form-originalWorkerId');
             const originalWorkerId = isSubstitute && originalWorkerSelect ? originalWorkerSelect.value : '';
@@ -6536,7 +7410,7 @@
             const formAdvance = formAdvanceOn ? Math.max(0, Number(document.getElementById('form-advance').value || 0)) : 0;
 
             if (!workerId) {
-                showToast("등록된 알바생이 아직 없습니다.");
+                showToast("등록된 스태프가 아직 없습니다.");
                 return;
             }
 
@@ -6546,17 +7420,13 @@
             }
 
             const currentShifts = shiftsMap[currentStoreId] || [];
-            const isOverlapping = currentShifts.some(s =>
-                s.workerId === workerId &&
-                s.date === date &&
-                isShiftTimeOverlapping(s, startTime, endTime)
-            );
+            const isOverlapping = hasShiftTimeConflict(workerId, date, startTime, endTime);
             if (isOverlapping) {
                 showToast("⚠️ 해당 날짜에 동일 직원의 근무 시간대가 중복(겹침)됩니다! 분할 근무라면 시간대를 다르게 지정해 주세요.");
                 return;
             }
 
-            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(startTime, endTime, breakMinutes);
+            const { totalHours, nightHours, rawDurationMin } = calculateDurationAndNight(startTime, endTime, breakMinutes, breakPaid);
             if (totalHours <= 0) {
                 showToast("실근무 시간이 0시간보다 적습니다. 시간을 다시 지정해 주세요.");
                 return;
@@ -6569,9 +7439,9 @@
             const rawDurationHours = rawDurationMin / 60;
             let breakTimeWarning = "";
             if (rawDurationHours >= 8 && breakMinutes < 60) {
-                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 8시간 이상으로, 법정 의무 무급 휴게시간은 최소 1시간(60분)이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
+                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 8시간 이상으로, 법정 의무 휴게시간은 최소 1시간(60분)이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
             } else if (rawDurationHours >= 4 && breakMinutes < 30) {
-                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 4시간 이상으로, 법정 의무 무급 휴게시간은 최소 30분이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
+                breakTimeWarning = `[근로기준법 경고] 현재 교대시수(${rawDurationHours.toFixed(1)}시간)는 4시간 이상으로, 법정 의무 휴게시간은 최소 30분이 보장되어야 합니다. 현재 입력한 휴게시간(${breakMinutes}분)은 의무 규정에 미달하여 노무 상 과태료 분쟁 소지가 있습니다.`;
             }
 
             // 주 52시간(법정 연장근로 한도) 초과 여부 검사
@@ -6600,6 +7470,7 @@
                     startTime,
                     endTime,
                     breakMinutes,
+                    breakPaid,
                     hourlyRate,
                     totalHours,
                     nightHours,
@@ -6621,7 +7492,8 @@
                 document.getElementById('shiftFormExtraToggleIcon').classList.remove('rotate-180');
                 updateShiftFormExtraSummary();
                 const advMsg = formAdvance > 0 ? ` (가불 ₩${formAdvance.toLocaleString()} 등록)` : '';
-                showToast(`[${worker.name}] 님의 ${date} 근무 일지가 추가되었습니다.${advMsg}`);
+                const monthHint = date.substring(0, 7) !== selectedMonth ? ` (${date.substring(0, 7)} 장부에 기록됨 · 월 선택을 바꾸면 보입니다)` : '';
+                showToast(`[${worker.name}] 님의 ${date} 근무 일지가 추가되었습니다.${advMsg}${monthHint}`);
                 renderEverything();
                 if (isSubstitute) offerRemoveOriginalShifts(originalWorkerId, [date], startTime, endTime);
             };
@@ -6634,11 +7506,15 @@
                 }
             };
 
-            if (weeklyOverLimitMsg) {
-                triggerConfirm("⚠️ 주 52시간 초과 경고", weeklyOverLimitMsg, proceedAfterWeeklyCheck, "그대로 진행", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
-            } else {
-                proceedAfterWeeklyCheck();
-            }
+            const runWeeklyChecks = () => {
+                if (weeklyOverLimitMsg) {
+                    triggerConfirm("⚠️ 주 52시간 초과 경고", weeklyOverLimitMsg, proceedAfterWeeklyCheck, "그대로 진행", "bg-amber-500 text-white px-3.5 py-1.5 rounded-lg font-bold hover:bg-amber-600");
+                } else {
+                    proceedAfterWeeklyCheck();
+                }
+            };
+            guardLeaveConflict(workerId, ((workersMap[currentStoreId] || []).find(w => w.id === workerId) || {}).name || '', [date],
+                () => guardShiftInputSanity(workerId, hourlyRate, [date], runWeeklyChecks));
         }
 
         function deleteShift(id) {
@@ -6646,7 +7522,7 @@
             const targetShift = (shiftsMap[currentStoreId] || []).find(s => s.id === id);
             triggerConfirm(
                 "📋 교대 일지 삭제",
-                "선택한 아르바이트 출근 장부 내용을 대장에서 영구 배제하시겠습니까?",
+                "선택한 출근 장부 내용을 대장에서 영구 배제하시겠습니까?",
                 () => {
                     // 현재 열린 아코디언 저장
                     const openAccordions = [...document.querySelectorAll('[id^="shift-content-"]')]
@@ -6703,10 +7579,10 @@
             lucide.createIcons();
         }
 
-        // --- 실시간 점포 Context 추출기 (AI 분석 전달용) ---
+        // --- 실시간 사업장 Context 추출기 (AI 분석 전달용) ---
         // --- 12. GEMINI API 연동 모듈 (PC/모바일 호환성 최적화형 탑재) ---
         function copyForGoogleSheets() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const shiftsList = shiftsMap[currentStoreId] || [];
             const filteredShifts = shiftsList.filter(s => s.date.startsWith(selectedMonth));
 
@@ -6715,7 +7591,7 @@
                 return;
             }
 
-            const headers = ['지점명', '근무날짜', '알바생성명', '출근시간', '퇴근시간', '휴게시간(분)', '약정시급(원)', '실근무(H)', '야근근로(H)', '대타여부', '원 근무자', '급여합계(원)', '메모/인수인계'];
+            const headers = ['사업장명', '근무날짜', '스태프 성명', '출근시간', '퇴근시간', '휴게시간(분)', '약정시급(원)', '실근무(H)', '야근근로(H)', '대타여부', '원 근무자', '급여합계(원)', '메모/인수인계', '휴게구분'];
             const rows = filteredShifts.map(s => [
                 activeStore.name,
                 s.date,
@@ -6729,7 +7605,8 @@
                 s.isSubstitute ? '대타' : '일반',
                 s.originalWorkerName || '',
                 getShiftPayroll(s, activeStore.optionNight),
-                s.memo || ''
+                s.memo || '',
+                s.breakPaid ? '유급' : '무급'
             ]);
 
             const tsvText = [headers.join('\t'), ...rows.map(r => r.join('\t'))].join('\n');
@@ -6738,7 +7615,7 @@
         }
 
         function exportToCSV() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const workersList = workersMap[currentStoreId] || [];
 
             if (workersList.length === 0) {
@@ -6776,7 +7653,7 @@
         }
 
         function exportToExcel() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const workersList = workersMap[currentStoreId] || [];
 
             if (workersList.length === 0) {
@@ -6817,8 +7694,8 @@
 
         // 이번 달 전체 스태프 급여 명세를 하나의 독립 실행 가능한 HTML 파일로 내보내기 (인쇄/이메일 첨부/보관용)
         function exportPayrollHTML() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
-            const workersList = (workersMap[currentStoreId] || []).filter(w => !w.isResigned);
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
+            const workersList = getSettlementWorkers(selectedMonth);
 
             if (workersList.length === 0) {
                 showToast("내보낼 대장 데이터가 없습니다.");
@@ -6899,7 +7776,7 @@
       </div>
       <div class="hd-r">
         <p>발행일: ${getLocalDateStr()}</p>
-        <p>세븐스태프 시스템 자동 생성</p>
+        <p>스태프 근무·급여 관리 시스템 자동 생성</p>
       </div>
     </div>
 
@@ -6937,7 +7814,7 @@
       <tbody>${rowsHtml}</tbody>
     </table>
 
-    <p class="ftr">이 문서는 세븐스태프 급여관리 시스템에서 자동 생성되었습니다. · ${activeStore.name}</p>
+    <p class="ftr">이 문서는 스태프 근무·급여 관리 시스템에서 자동 생성되었습니다. · ${activeStore.name}</p>
   </div>
 </body></html>`;
 
@@ -6955,7 +7832,7 @@
         }
 
         function exportData() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const backupPayload = {
                 stores: localStorage.getItem('seven_stores_live_v4'),
                 activeStoreId: localStorage.getItem('seven_activeStore_id_v4'),
@@ -6964,6 +7841,7 @@
                 posHistories: localStorage.getItem('seven_pos_history_v4'),
                 paidStatus: localStorage.getItem('seven_paid_status_v4'),
                 shiftPresets: localStorage.getItem('seven_shift_presets_v1'),
+                leaves: localStorage.getItem('seven_leaves_live_v1'),
                 selectedMonth: localStorage.getItem('seven_selected_month_live_v4'),
             };
 
@@ -6980,14 +7858,15 @@
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            showToast("🎉 매장 전산 전체 데이터 백업 파일 다운로드 완료!");
+            markBackupDone();
+            showToast("🎉 사업장 전산 전체 데이터 백업 파일 다운로드 완료!");
         }
 
         // --- GitHub 백업 연동 ---
         function openGithubSettingsModal() {
             document.getElementById('githubOwner').value = localStorage.getItem('seven_github_owner') || '';
             document.getElementById('githubRepo').value = localStorage.getItem('seven_github_repo') || '';
-            document.getElementById('githubPath').value = localStorage.getItem('seven_github_path') || 'backup/seven_staff_backup.json';
+            document.getElementById('githubPath').value = localStorage.getItem('seven_github_path') || 'backup/staff_backup.json';
             document.getElementById('githubToken').value = localStorage.getItem('seven_github_token') || '';
             const modal = document.getElementById('githubSettingsModal');
             modal.classList.remove('hidden');
@@ -7040,6 +7919,7 @@
                 posHistories: localStorage.getItem('seven_pos_history_v4'),
                 paidStatus: localStorage.getItem('seven_paid_status_v4'),
                 shiftPresets: localStorage.getItem('seven_shift_presets_v1'),
+                leaves: localStorage.getItem('seven_leaves_live_v1'),
                 selectedMonth: localStorage.getItem('seven_selected_month_live_v4'),
             };
             const jsonString = JSON.stringify(backupPayload, null, 2);
@@ -7065,7 +7945,7 @@
                 }
 
                 const putBody = {
-                    message: `세븐스태프 백업 (${getLocalDateStr()})`,
+                    message: `스태프 근무·급여 관리 백업 (${getLocalDateStr()})`,
                     content: contentBase64,
                 };
                 if (sha) putBody.sha = sha;
@@ -7081,6 +7961,7 @@
                 });
 
                 if (putRes.ok) {
+                    markBackupDone();
                     showToast("🎉 GitHub 백업 완료!");
                 } else {
                     const errData = await putRes.json().catch(() => ({}));
@@ -7117,6 +7998,8 @@
                         if (parsed.posHistories) localStorage.setItem('seven_pos_history_v4', parsed.posHistories);
                         if (parsed.paidStatus) localStorage.setItem('seven_paid_status_v4', parsed.paidStatus);
                         if (parsed.shiftPresets) localStorage.setItem('seven_shift_presets_v1', parsed.shiftPresets);
+                        if (parsed.leaves) localStorage.setItem('seven_leaves_live_v1', parsed.leaves);
+                        else localStorage.removeItem('seven_leaves_live_v1');
                         if (parsed.selectedMonth) localStorage.setItem('seven_selected_month_live_v4', parsed.selectedMonth);
 
                         stores = JSON.parse(parsed.stores);
@@ -7125,6 +8008,7 @@
                         shiftsMap = JSON.parse(parsed.shifts);
                         posHistoryMap = parsed.posHistories ? JSON.parse(parsed.posHistories) : INITIAL_POS_HISTORIES;
                         paidStatusMap = parsed.paidStatus ? JSON.parse(parsed.paidStatus) : {};
+                        leavesMap = parsed.leaves ? JSON.parse(parsed.leaves) : {};
                         selectedMonth = parsed.selectedMonth || selectedMonth;
 
                         stores.forEach(st => {
@@ -7136,9 +8020,9 @@
                         initStoreSelectorDOM();
                         renderPresetButtons();
                         renderEverything();
-                        showToast("🎉 7-ELEVEN 백업 장부가 완벽히 원상 복구되었습니다!");
+                        showToast("🎉 백업 장부가 완벽히 원상 복구되었습니다!");
                     } else {
-                        showToast("⚠️ 올바른 7-ELEVEN 시스템 백업 파일 형식이 아닙니다.");
+                        showToast("⚠️ 올바른 시스템 백업 파일 형식이 아닙니다.");
                     }
                 } catch (err) {
                     showToast("⚠️ 파일 해독 실패. 유효한 백업 JSON 규격이 아닙니다.");
@@ -7315,7 +8199,7 @@
         }
 
         function copySubstituteRequest(shiftId) {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const s = (shiftsMap[currentStoreId] || []).find(sh => sh.id === shiftId);
             if (!s) return;
 
@@ -7331,7 +8215,7 @@
 
         // 내일 날짜 근무자 요약을 텍스트로 만들어 클립보드에 복사 (교대 인수인계용)
         function copyTomorrowShiftsSummary() {
-            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '지점명' };
+            const activeStore = stores.find(s => s.id === currentStoreId) || { name: '사업장명' };
             const tomorrow = new Date();
             tomorrow.setDate(tomorrow.getDate() + 1);
             const tomorrowStr = getLocalDateStr(tomorrow);
